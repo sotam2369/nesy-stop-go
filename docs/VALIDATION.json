@@ -26,7 +26,7 @@
       "max_absolute_concept_error": 0.0
     }
   ],
-  "controller_tests_passed": 40,
+  "controller_tests_passed": 41,
   "training_performed": false,
   "device": "NVIDIA A100-PCIE-40GB",
   "torch": "2.9.1+cu128",

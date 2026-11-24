@@ -180,3 +180,12 @@ def test_movement_does_not_clear_white_line_only_latch():
     p=Controller();run(p,4,lambda t:(concepts(),{'line_near':t<1,'line_visible':t<1,'robot_moving':False,'motion_timestamp_s':t}))
     r=run(p,6,lambda t:(concepts(),{'robot_moving':True,'motion_timestamp_s':t}),start=4.1)
     assert r[-1]['await_operator_resume'] and r[-1]['reason']=='white_line'
+
+
+
+def test_white_line_wait_at_confirmed_curb_can_acknowledge_movement():
+    p=Controller()
+    run(p,4,lambda t:(concepts(at_curb=.95 if t>=3 else 0),{'line_near':t<1,'line_visible':t<1,'robot_moving':False,'motion_timestamp_s':t}))
+    assert p.stop_reason=='white_line' and p.curb_stop_confirmed
+    r=run(p,5.5,lambda t:motion_scene(t,True),start=4.1)
+    assert r[-1]['phase']=='READY' and r[-1]['action']=='GO'

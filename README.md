@@ -100,7 +100,7 @@ The intended destination is `sotam2369/nesy-stop-go`, private. After normal GitH
 
 ## Automatic curb resume from measured movement
 
-After a confirmed non-signal **curb** stop, measured standstill for 0.3 s followed by measured movement for 0.3 s clears the curb operator latch. Approach movement is ignored. The robot has already resumed physically in this case, so the stale curb latch is removed even if the commanded three-second dwell is unfinished. GO still requires its normal confirmation; obstacle STOP remains active. Traffic-light, white-line-only, vehicle and static-object waits are not released by this motion acknowledgment.
+After a confirmed non-signal **curb** stop, measured standstill for 0.3 s followed by measured movement for 0.3 s clears the curb operator latch. Approach movement is ignored. The robot has already resumed physically in this case, so the stale curb latch is removed even if the commanded three-second dwell is unfinished. GO still requires its normal confirmation; obstacle STOP remains active. Traffic-light, white-line-only (without a confirmed curb), vehicle and static-object waits are not released by this motion acknowledgment.
 
 Motion feedback is optional and **never enters the neural model**. Video pixels alone do not reliably establish physical robot motion, so this uses measured robot/odometry feedback rather than a GO prediction, a commanded velocity or unvalidated optical flow. Without motion feedback the explicit operator-resume behavior remains available.
 

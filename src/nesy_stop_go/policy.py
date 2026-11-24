@@ -54,7 +54,7 @@ class Controller:
         self.in_crosswalk = False; self.color_history = []
         self.red_seen = False; self.pause_started = None; self.required_pause = 0.
         self.resume_requested = False; self.stop_reason = None
-        self.standstill_gate = DurationGate(); self.movement_gate = DurationGate(); self.standstill_seen = False
+        self.standstill_gate = DurationGate(); self.movement_gate = DurationGate(); self.standstill_seen = False; self.curb_stop_confirmed = False
 
     def operator_resume(self):
         """Explicit event for the current non-signal wait; never overrides a red signal."""
@@ -80,7 +80,7 @@ class Controller:
     def _pause(self, phase, reason, minimum):
         self.phase = phase; self.stop_reason = reason
         self.required_pause = minimum; self.pause_started = None; self.resume_requested = False
-        self.standstill_seen = False; self.standstill_gate.reset(); self.movement_gate.reset()
+        self.standstill_seen = False; self.curb_stop_confirmed = False; self.standstill_gate.reset(); self.movement_gate.reset()
 
     def update(self, concepts, timestamp_s, evidence=None):
         t = float(timestamp_s); e = evidence or {}; cfg = self.config; th = cfg.threshold
@@ -136,6 +136,8 @@ class Controller:
                             'white_line' if line_event else 'at_curb', cfg.minimum_pause_s)
             elif (cfg.latch_vehicle and vehicle >= th) or (cfg.latch_static and static >= th):
                 self._pause('WAIT_OPERATOR', 'vehicle_in_path' if vehicle >= th else 'object_in_path', 0.)
+        if self.phase == 'WAIT_OPERATOR' and self.stop_reason in ['at_curb','white_line'] and stable_curb:
+            self.curb_stop_confirmed = True
         # Signal relevance starts a wait only at a verified curb/line position.
         if self.phase == 'WAIT_OPERATOR' and self.stop_reason in ['at_curb', 'white_line'] and signal_here:
             self.phase = 'WAIT_GREEN' if red_confirmed else 'WAIT_RED'
@@ -149,7 +151,7 @@ class Controller:
         valid_motion = (type(moving) is bool and isinstance(motion_time, (int, float))
                         and math.isfinite(motion_time) and 0 <= t-motion_time <= cfg.motion_feedback_max_age_s)
         motion_resume = False
-        eligible = self.phase == 'WAIT_OPERATOR' and self.stop_reason == 'at_curb' and self.pause_started is not None
+        eligible = self.phase == 'WAIT_OPERATOR' and self.curb_stop_confirmed and self.stop_reason in ['at_curb','white_line'] and self.pause_started is not None
         if eligible and valid_motion:
             if self.standstill_gate.update(not moving, t, cfg.motion_confirm_s): self.standstill_seen = True
             motion_resume = self.movement_gate.update(self.standstill_seen and moving, t, cfg.motion_confirm_s)
