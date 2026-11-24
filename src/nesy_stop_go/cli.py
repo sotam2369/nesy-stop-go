@@ -72,7 +72,7 @@ def main(argv=None):
             if source.live and time.monotonic()-packet.captured_at>args.max_frame_age:
                 result=controller.stale(time.monotonic())
             else: result=controller.update(concepts,packet.timestamp_s,evidence)
-            result={**result,'frame_index':packet.index,'processing_ms':round(elapsed*1000,3),'detection_count':len(boxes),'source_mode':'live' if source.live else 'file','frame_age_ms':round((time.monotonic()-packet.captured_at)*1000,3) if source.live else None}
+            result={**result,'frame_index':packet.index,'processing_ms':round(elapsed*1000,3),'detection_count':len(boxes),'stop_confirm_s':controller.config.stop_confirm_s,'go_confirm_s':controller.config.go_confirm_s,'source_mode':'live' if source.live else 'file','frame_age_ms':round((time.monotonic()-packet.captured_at)*1000,3) if source.live else None}
             emit(result);processed+=1
             if args.show or args.annotated_output:
                 image=annotate(packet.image,result,boxes)

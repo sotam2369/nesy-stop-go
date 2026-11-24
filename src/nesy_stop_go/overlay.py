@@ -23,5 +23,5 @@ def annotate(frame, result, detections):
         text(f'{name}: {value:.0%}',y,.52);cv2.rectangle(canvas,(x,y+6),(x+int(390*value),y+14),(220,160,85),-1);y+=43
     text('Operator wait: '+str(result.get('await_operator_resume',False)),y+8,.55)
     text(f"Inference: {result.get('processing_ms',0):.0f}ms",y+38,.55)
-    text('STOP 0.3s / GO 1.0s',y+66,.55)
+    text(f"STOP {result.get('stop_confirm_s',.3):.1f}s / GO {result.get('go_confirm_s',1.):.1f}s",y+66,.55)
     return cv2.copyMakeBorder(canvas,0,canvas.shape[0]%2,0,canvas.shape[1]%2,cv2.BORDER_CONSTANT)
