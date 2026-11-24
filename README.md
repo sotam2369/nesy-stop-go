@@ -1,12 +1,12 @@
 # NeSy STOP/GO
 
-A single-camera video stream becomes detected objects, learned concepts, explicit temporal rules, and a `STOP`, `GO`, or `UNCERTAIN` output. No speed, odometry, recording ID, or future frame is an inference input.
+A single-camera video stream becomes detected objects, learned concepts, explicit temporal rules, and a `STOP`, `GO`, or `UNCERTAIN` output. No speed, odometry, recording ID, or future frame enters the neural model. Optional measured motion feedback is used only to acknowledge curb resumption in the controller.
 
 The portable perception model is the current experimental checkpoint, including its compact pretrained depth student. Depth Anything is not required at runtime. Full-frame and ground-crop features come from **one camera**, not two camera angles.
 
 ![Annotated runtime sample](assets/demo.jpg)
 
-[Download the short S07 runtime demo](assets/demo.mp4). It shows the non-signal operator wait; a recorded video does not supply the external resume event. This is an excluded-from-training recording, not an accuracy result.
+[Download the S06 curb-resume runtime demo](assets/demo.mp4). It shows automatic non-traffic curb-latch release using past-only GLIM motion feedback. S06 is development data, not a held-out test. The video is annotated output, not a raw input sample.
 
 ## Install and run
 
@@ -38,6 +38,7 @@ One JSON object is written to stdout for each processed frame; diagnostic logs g
 
 - At the entry curb or confirmed white-line stop position, STOP for at least 3 seconds. A non-signal pause requires an operator resume event.
 - At a relevant signal-controlled entry, arriving on green means wait for red, then the next confirmed green. Arriving on red means wait for the next confirmed green. Green can release the curb/line pause after its minimum duration and after obstacles clear.
+- At a non-signal curb, measured standstill followed by measured movement clears the operator latch automatically; see motion feedback below.
 - A pedestrian-only obstruction clears automatically. It does not create an operator latch. Vehicle and static-object stops require resume by default.
 - A remote red signal alone does not arm a crossing wait. A signal wait starts only at a curb/line position with relevant signal evidence.
 - White-line triggers are suppressed while crosswalk evidence is active, to avoid line-induced stops in the crossing.
@@ -53,7 +54,7 @@ In headless mode, start with:
 nesy-stop-go --source 0 --weights weights --operator-resume-file /tmp/nesy-resume
 ```
 
-Touch `/tmp/nesy-resume` after a non-signal stop to send one resume event. A file existing before startup does not count. A resume request cannot skip the minimum pause, clear an obstacle, or override a red-light wait. The Python API also exposes `Controller.operator_resume()`.
+Touch `/tmp/nesy-resume` after a non-signal stop to send one resume event. A file existing before startup does not count. An explicit resume request cannot skip the minimum pause, clear an obstacle, or override a red-light wait. The Python API also exposes `Controller.operator_resume()`.
 
 A live camera uses a monotonic capture clock. A file uses its media timestamps, independently of how quickly it is processed. For exact experimental camera-header timing, pass `--timestamps-csv labels.csv`, with one `camera_time_s` or `timestamp_s` row for every input video frame. Starting a new run requires a new controller or explicit `reset()`.
 
@@ -95,3 +96,26 @@ This is an experimental research package with known perception errors, particula
 ## Private GitHub publication
 
 The intended destination is `sotam2369/nesy-stop-go`, private. After normal GitHub CLI sign-in, `scripts/publish_private.sh` checks the account and private visibility before pushing the reviewed local commit. It never force-pushes and refuses an unrelated existing origin.
+
+
+## Automatic curb resume from measured movement
+
+After a confirmed non-signal **curb** stop, measured standstill for 0.3 s followed by measured movement for 0.3 s clears the curb operator latch. Approach movement is ignored. The robot has already resumed physically in this case, so the stale curb latch is removed even if the commanded three-second dwell is unfinished. GO still requires its normal confirmation; obstacle STOP remains active. Traffic-light, white-line-only, vehicle and static-object waits are not released by this motion acknowledgment.
+
+Motion feedback is optional and **never enters the neural model**. Video pixels alone do not reliably establish physical robot motion, so this uses measured robot/odometry feedback rather than a GO prediction, a commanded velocity or unvalidated optical flow. Without motion feedback the explicit operator-resume behavior remains available.
+
+For a recorded video, supply the measured motion CSV and a matching camera clock:
+
+```bash
+nesy-stop-go --source clip.mp4 --weights weights --timestamps-csv clip_labels.csv --motion-csv measured_motion.csv
+```
+
+CSV columns are `camera_time_s` (or `timestamp_s`) and `robot_moving` (`true`/`false`), or measured `linear_mps`. Speeds ≤0.03 m/s count as stationary, ≥0.10 m/s as moving; the intermediate band is unknown. Samples are causal and must be at most 0.5 s old. Use reliable measured motion, not weak/unreliable S07 motion labels.
+
+For a live stream, an external motion subscriber can atomically update a JSON file:
+
+```bash
+nesy-stop-go --source 0 --weights weights --motion-feedback-file /tmp/robot-motion.json
+```
+
+File format: `{"timestamp_s": 12345.6, "robot_moving": true}`. The timestamp must use the same local monotonic clock as capture, ideally obtained from `time.monotonic()` on receipt of a fresh measured-motion sample. Write via a temporary file and atomic rename. Stale, future, malformed or unknown feedback cannot clear a latch. In the Python API, pass these as `robot_moving` and `motion_timestamp_s` in the evidence dictionary.

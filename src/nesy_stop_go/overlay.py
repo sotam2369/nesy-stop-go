@@ -5,7 +5,7 @@ from .detector import CLASSES
 COLORS = {'GO':(110,215,80), 'STOP':(90,70,255), 'UNCERTAIN':(80,210,240)}
 def annotate(frame, result, detections):
     h,w = frame.shape[:2]
-    canvas = np.zeros((max(h,650),w+430,3),np.uint8);canvas[:h,:w]=frame
+    canvas = np.zeros((max(h,680),w+430,3),np.uint8);canvas[:h,:w]=frame
     for d in detections:
         x1,y1,x2,y2=map(int,d['xyxy']);color=(255,190,90)
         cv2.rectangle(canvas,(x1,y1),(x2,y2),color,2)
@@ -24,4 +24,6 @@ def annotate(frame, result, detections):
     text('Operator wait: '+str(result.get('await_operator_resume',False)),y+8,.55)
     text(f"Inference: {result.get('processing_ms',0):.0f}ms",y+38,.55)
     text(f"STOP {result.get('stop_confirm_s',.3):.1f}s / GO {result.get('go_confirm_s',1.):.1f}s",y+66,.55)
+    text('Motion feedback: '+str(result.get('motion_feedback_valid',False)),y+94,.5)
+    text('Curb motion resume: '+str(result.get('motion_resume',False)),y+120,.5)
     return cv2.copyMakeBorder(canvas,0,canvas.shape[0]%2,0,canvas.shape[1]%2,cv2.BORDER_CONSTANT)

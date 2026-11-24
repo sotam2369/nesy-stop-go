@@ -26,7 +26,7 @@
       "max_absolute_concept_error": 0.0
     }
   ],
-  "controller_tests_passed": 26,
+  "controller_tests_passed": 40,
   "training_performed": false,
   "device": "NVIDIA A100-PCIE-40GB",
   "torch": "2.9.1+cu128",
@@ -45,5 +45,19 @@
     "full_video_decode_passed": true,
     "codec": "H.264 re-encoded for sharing"
   },
-  "scope": "Perception parity and controller tests, not a claim of STOP/GO accuracy on the video."
+  "scope": "Perception parity and controller tests, not a claim of STOP/GO accuracy on the video.",
+  "curb_motion_resume": {
+    "recording": "S06_E07 (curb-development recording)",
+    "frames": 469,
+    "resume_camera_times_s": [
+      297.03002,
+      315.229852,
+      336.925846
+    ],
+    "feedback": "Saved GLIM poses, backward-looking 0.3s displacement; no future samples. Trajectory-based replay proxy, not independent physical motion ground truth.",
+    "neural_motion_input": false,
+    "weights_changed": false,
+    "traffic_light_guard_tests_passed": true,
+    "final_frame_action": "GO"
+  }
 }

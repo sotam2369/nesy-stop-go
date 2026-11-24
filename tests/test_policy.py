@@ -120,3 +120,63 @@ def test_missing_frames_cannot_be_a_white_line_loss():
     p.stale(3.)
     r=run(p,6,lambda t:(concepts(),{}),start=4.)
     assert all(x['phase']=='READY' for x in r)
+
+
+def motion_scene(t, moving, **kwargs):
+    return concepts(at_curb=.95, **kwargs), {'robot_moving':moving,'motion_timestamp_s':t}
+
+
+def test_curb_latch_clears_after_observed_stop_then_motion():
+    p=Controller()
+    run(p,2,lambda t:motion_scene(t,True))
+    assert p.phase=='WAIT_OPERATOR'  # approach movement cannot release it
+    run(p,3,lambda t:motion_scene(t,False),start=2.1)
+    assert p.standstill_seen
+    r=run(p,4.5,lambda t:motion_scene(t,True),start=3.1)
+    assert any(x['motion_resume'] for x in r)
+    assert r[-1]['action']=='GO' and not r[-1]['await_operator_resume']
+    assert all(x['phase']=='READY' for x in r if x['timestamp_s']>=3.5)
+
+
+def test_actual_resumption_clears_latch_even_before_command_dwell_finishes():
+    p=Controller()
+    run(p,1,lambda t:motion_scene(t,False))
+    r=run(p,1.5,lambda t:motion_scene(t,True),start=1.1)
+    assert r[-1]['phase']=='READY'  # actual resumption, not early GO authorization
+    assert r[-1]['action']=='STOP'  # GO still needs its own confirmation
+
+
+@pytest.mark.parametrize('green',[False,True])
+def test_movement_never_clears_traffic_light_wait(green):
+    p=Controller()
+    c={'signal_relevant':1.,'signal_red':0. if green else 1.,'signal_green':1. if green else 0.}
+    run(p,2,lambda t:motion_scene(t,False,**c))
+    r=run(p,5,lambda t:motion_scene(t,True,**c),start=2.1)
+    assert r[-1]['action']=='STOP'
+    assert r[-1]['phase'] in ['WAIT_RED','WAIT_GREEN']
+    assert not any(x['motion_resume'] for x in r)
+
+
+@pytest.mark.parametrize('kind',['missing','stale','future','unknown','spike'])
+def test_unreliable_movement_cannot_clear_curb_latch(kind):
+    p=Controller();run(p,2,lambda t:motion_scene(t,False))
+    def scene(t):
+        e={} if kind=='missing' else {'robot_moving':True,'motion_timestamp_s':t-1 if kind=='stale' else t+1 if kind=='future' else t}
+        if kind=='unknown':e['robot_moving']=None
+        if kind=='spike':e['robot_moving']=t<2.3
+        return concepts(at_curb=.95),e
+    r=run(p,4,scene,start=2.1)
+    assert r[-1]['await_operator_resume']
+
+
+def test_movement_release_does_not_clear_obstacle_stop():
+    p=Controller();run(p,2,lambda t:motion_scene(t,False))
+    r=run(p,3,lambda t:motion_scene(t,True,person_in_path=.9,object_in_path=.9),start=2.1)
+    assert any(x['motion_resume'] for x in r)
+    assert r[-1]['phase']=='READY' and r[-1]['action']=='STOP'
+
+
+def test_movement_does_not_clear_white_line_only_latch():
+    p=Controller();run(p,4,lambda t:(concepts(),{'line_near':t<1,'line_visible':t<1,'robot_moving':False,'motion_timestamp_s':t}))
+    r=run(p,6,lambda t:(concepts(),{'robot_moving':True,'motion_timestamp_s':t}),start=4.1)
+    assert r[-1]['await_operator_resume'] and r[-1]['reason']=='white_line'

@@ -10,6 +10,7 @@ from .features import Perception
 from .overlay import annotate
 from .policy import Controller, PolicyConfig
 from .source import VideoSource
+from .motion import MotionFeedback
 
 def parser():
     p=argparse.ArgumentParser(description='Single-camera video -> concepts -> temporal logic -> STOP/GO/UNCERTAIN')
@@ -29,6 +30,9 @@ def parser():
     p.add_argument('--minimum-pause',type=float,default=3.)
     p.add_argument('--no-signal-tiles',action='store_true',help='Faster full-frame-only detection; reduces small-signal recall')
     p.add_argument('--operator-resume-file',type=Path,help='Touch this file to request non-signal operator resume')
+    motion=p.add_mutually_exclusive_group()
+    motion.add_argument('--motion-csv',type=Path,help='Measured motion aligned to file timestamps; only releases non-signal curb latches')
+    motion.add_argument('--motion-feedback-file',type=Path,help='Live JSON with monotonic timestamp_s and measured robot_moving')
     p.add_argument('--threads',type=int,default=4)
     return p
 
@@ -53,6 +57,9 @@ def main(argv=None):
         with contextlib.redirect_stdout(sys.stderr):
             perception=Perception(args.weights,args.device,signal_tiles=not args.no_signal_tiles)
         source=VideoSource(args.source,live=True if args.live else None,timestamps_csv=args.timestamps_csv,input_fps=args.input_fps)
+        if source.live and args.motion_csv: raise ValueError('--motion-csv requires file input')
+        if not source.live and args.motion_feedback_file: raise ValueError('--motion-feedback-file requires live input')
+        motion=MotionFeedback(args.motion_csv,args.motion_feedback_file)
         while True:
             packet=source.read()
             now=time.monotonic()
@@ -66,12 +73,15 @@ def main(argv=None):
                 if stamp!=resume_stamp: controller.operator_resume();resume_stamp=stamp
             if source.live and now-packet.captured_at>args.max_frame_age:
                 emit(controller.stale(now));continue
+            motion_evidence=motion.at(packet.timestamp_s)
             started=time.perf_counter()
             with contextlib.redirect_stdout(sys.stderr): concepts,evidence,boxes=perception(packet.image)
             elapsed=time.perf_counter()-started
             if source.live and time.monotonic()-packet.captured_at>args.max_frame_age:
                 result=controller.stale(time.monotonic())
-            else: result=controller.update(concepts,packet.timestamp_s,evidence)
+            else:
+                evidence.update(motion_evidence)
+                result=controller.update(concepts,packet.timestamp_s,evidence)
             result={**result,'frame_index':packet.index,'processing_ms':round(elapsed*1000,3),'detection_count':len(boxes),'stop_confirm_s':controller.config.stop_confirm_s,'go_confirm_s':controller.config.go_confirm_s,'source_mode':'live' if source.live else 'file','frame_age_ms':round((time.monotonic()-packet.captured_at)*1000,3) if source.live else None}
             emit(result);processed+=1
             if args.show or args.annotated_output:

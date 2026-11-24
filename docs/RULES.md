@@ -62,7 +62,7 @@ The signal context is armed at the stop position, rather than remembered indefin
 
 ## Other stops
 
-- Non-signal curb and white-line stops require operator resume after the minimum pause.
+- Non-signal curb and white-line stops require operator resume after the minimum pause, with the physical curb-resume acknowledgment below.
 - Person-only stops are transient and clear without operator authorization once the obstacle clears and GO confirms.
 - Vehicle/static stops are latched by default, consistent with the operator-resume experiment protocol; the Python `PolicyConfig` can disable those two latch types explicitly.
 - Resume events are only accepted while a non-signal wait exists. They are not banked for future stops.
@@ -75,3 +75,8 @@ A class-9 box is "near" when confidence ≥0.15 and its bottom reaches 92% of im
 ## Remaining limits
 
 Curb entry versus opposite-side exit is not reliably solved by this checkpoint. Re-arming after a cleared curb prevents repeated requests at the same detected curb; it does not establish crossing direction. Painted edges, curb distance and line loss can still be misclassified. A missing signal can leave the system waiting for operator input. These outcomes are exposed through concepts and phases rather than hidden.
+
+
+## Physical curb-resume acknowledgment
+
+Only a `WAIT_OPERATOR` with reason `at_curb` and a confirmed STOP output is eligible. Causal measured feedback must show 0.3 s of standstill and then 0.3 s of movement. Each sample must be no more than 0.5 s old. This clears the curb latch as an acknowledgment of actual external resumption, even before the commanded minimum dwell has elapsed. It never commands early departure from rest. GO confirmation and independent obstacle scores remain in force, and the consumed curb stays disarmed until cleared. Movement during approach, stale/unknown feedback and brief motion spikes cannot release the wait. Traffic-light waits and white-line-only/vehicle/static waits retain their existing release rules. No speed feature or image motion is added to the neural network.

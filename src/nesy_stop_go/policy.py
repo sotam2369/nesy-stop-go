@@ -1,6 +1,7 @@
 """Timestamp-based experimental controller on top of learned concepts.
 
-No image, speed, filename, sample count or recording identity is used here.
+No image, filename, sample count or recording identity is used here.
+Optional timestamped physical motion feedback is used only to acknowledge curb resume.
 """
 from dataclasses import asdict, dataclass
 import math
@@ -20,6 +21,8 @@ class PolicyConfig:
     line_lost_s: float = .3
     line_after_loss_s: float = .3
     maximum_gap_s: float = 1.5
+    motion_confirm_s: float = .3
+    motion_feedback_max_age_s: float = .5
     latch_vehicle: bool = True
     latch_static: bool = True
 
@@ -51,6 +54,7 @@ class Controller:
         self.in_crosswalk = False; self.color_history = []
         self.red_seen = False; self.pause_started = None; self.required_pause = 0.
         self.resume_requested = False; self.stop_reason = None
+        self.standstill_gate = DurationGate(); self.movement_gate = DurationGate(); self.standstill_seen = False
 
     def operator_resume(self):
         """Explicit event for the current non-signal wait; never overrides a red signal."""
@@ -64,6 +68,7 @@ class Controller:
         self.curb_gate.reset(); self.curb_clear.reset(); self.line_gate.reset()
         self.line_missing.reset(); self.crosswalk_clear.reset(); self.color_history.clear()
         self.line_position_since = None; self.line_armed = False
+        self.standstill_gate.reset(); self.movement_gate.reset()
 
     def stale(self, timestamp_s):
         """Missing frames invalidate the current output, preserving pending stop latches."""
@@ -75,6 +80,7 @@ class Controller:
     def _pause(self, phase, reason, minimum):
         self.phase = phase; self.stop_reason = reason
         self.required_pause = minimum; self.pause_started = None; self.resume_requested = False
+        self.standstill_seen = False; self.standstill_gate.reset(); self.movement_gate.reset()
 
     def update(self, concepts, timestamp_s, evidence=None):
         t = float(timestamp_s); e = evidence or {}; cfg = self.config; th = cfg.threshold
@@ -136,11 +142,24 @@ class Controller:
             self.red_seen = bool(red_confirmed); self.resume_requested = False
         if self.phase == 'WAIT_RED' and red_confirmed:
             self.red_seen = True; self.phase = 'WAIT_GREEN'
+        # A real stop->movement transition acknowledges external/operator resume.
+        # Never infer this from a GO prediction, optical flow, or a commanded speed.
+        moving = e.get('robot_moving')
+        motion_time = e.get('motion_timestamp_s')
+        valid_motion = (type(moving) is bool and isinstance(motion_time, (int, float))
+                        and math.isfinite(motion_time) and 0 <= t-motion_time <= cfg.motion_feedback_max_age_s)
+        motion_resume = False
+        eligible = self.phase == 'WAIT_OPERATOR' and self.stop_reason == 'at_curb' and self.pause_started is not None
+        if eligible and valid_motion:
+            if self.standstill_gate.update(not moving, t, cfg.motion_confirm_s): self.standstill_seen = True
+            motion_resume = self.movement_gate.update(self.standstill_seen and moving, t, cfg.motion_confirm_s)
+        else:
+            self.standstill_gate.reset(); self.movement_gate.reset()
         elapsed = t-self.pause_started if self.pause_started is not None else 0.
         minimum_done = self.pause_started is not None and elapsed+1e-6 >= self.required_pause
         release = (self.phase == 'WAIT_GREEN' and self.red_seen and green_confirmed and minimum_done)
         release |= self.phase == 'WAIT_OPERATOR' and self.resume_requested and minimum_done
-        if release and obj < th:
+        if (release and obj < th) or motion_resume:
             self.phase = 'READY'; self.pause_started = None; self.resume_requested = False; self.stop_reason = None
         # Product AND and probabilistic OR, applied only to concepts and state.
         signal_stop = red*relevant*curb
@@ -156,5 +175,6 @@ class Controller:
             phase=self.phase, reason=reason, pause_elapsed_s=0. if self.pause_started is None else max(0., t-self.pause_started),
             await_operator_resume=self.phase == 'WAIT_OPERATOR', red_seen=self.red_seen,
             await_red=self.phase == 'WAIT_RED', await_next_green=self.phase == 'WAIT_GREEN',
+            motion_resume=motion_resume, standstill_seen=self.standstill_seen, motion_feedback_valid=valid_motion,
             stop_terms={'object_in_path':obj, 'signal_stop':signal_stop, 'curb_stop':curb_stop, 'held_stop':held_stop})
         return self.last_result
