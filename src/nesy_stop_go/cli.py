@@ -1,0 +1,106 @@
+import argparse
+import contextlib
+import json
+from pathlib import Path
+import sys
+import time
+import cv2
+import torch
+from .features import Perception
+from .overlay import annotate
+from .policy import Controller, PolicyConfig
+from .source import VideoSource
+
+def parser():
+    p=argparse.ArgumentParser(description='Single-camera video -> concepts -> temporal logic -> STOP/GO/UNCERTAIN')
+    p.add_argument('--source',required=True,help='Video path, camera index, or RTSP/HTTP URL')
+    p.add_argument('--weights',type=Path,default=Path('weights'))
+    p.add_argument('--device',default='auto',help='auto, cpu, cuda, or cuda:0')
+    p.add_argument('--live',action='store_true',help='Force latest-frame live capture for nonstandard sources')
+    p.add_argument('--timestamps-csv',type=Path,help='One camera_time_s or timestamp_s row per file frame')
+    p.add_argument('--input-fps',type=float)
+    p.add_argument('--jsonl',type=Path,help='Also save machine-readable output to this file')
+    p.add_argument('--annotated-output',type=Path)
+    p.add_argument('--show',action='store_true',help='Display preview; r=operator resume, q=quit')
+    p.add_argument('--max-frames',type=int)
+    p.add_argument('--max-frame-age',type=float,default=.5,help='Live frame freshness limit, seconds')
+    p.add_argument('--stop-confirm',type=float,default=.3)
+    p.add_argument('--go-confirm',type=float,default=1.)
+    p.add_argument('--minimum-pause',type=float,default=3.)
+    p.add_argument('--no-signal-tiles',action='store_true',help='Faster full-frame-only detection; reduces small-signal recall')
+    p.add_argument('--operator-resume-file',type=Path,help='Touch this file to request non-signal operator resume')
+    p.add_argument('--threads',type=int,default=4)
+    return p
+
+def main(argv=None):
+    args=parser().parse_args(argv)
+    if args.max_frame_age<=0: raise SystemExit('--max-frame-age must be positive')
+    if args.max_frames is not None and args.max_frames<=0: raise SystemExit('--max-frames must be positive')
+    torch.set_num_threads(args.threads)
+    controller=Controller(PolicyConfig(stop_confirm_s=args.stop_confirm,go_confirm_s=args.go_confirm,minimum_pause_s=args.minimum_pause))
+    source=None;writer=None;out=None;last_emit=0.;last_frame_at=time.monotonic();processed=0
+    resume_stamp=None
+    if args.operator_resume_file and args.operator_resume_file.exists(): resume_stamp=args.operator_resume_file.stat().st_mtime_ns
+    def emit(result):
+        nonlocal last_emit
+        line=json.dumps(result,allow_nan=False,separators=(',',':'))
+        print(line,flush=True)
+        if out: out.write(line+'\n');out.flush()
+        last_emit=time.monotonic()
+    try:
+        if args.jsonl:
+            args.jsonl.parent.mkdir(parents=True,exist_ok=True);out=args.jsonl.open('w')
+        with contextlib.redirect_stdout(sys.stderr):
+            perception=Perception(args.weights,args.device,signal_tiles=not args.no_signal_tiles)
+        source=VideoSource(args.source,live=True if args.live else None,timestamps_csv=args.timestamps_csv,input_fps=args.input_fps)
+        while True:
+            packet=source.read()
+            now=time.monotonic()
+            if packet is None:
+                if source.eof: break
+                if now-last_frame_at>args.max_frame_age and now-last_emit>=.5: emit(controller.stale(now))
+                continue
+            last_frame_at=packet.captured_at
+            if args.operator_resume_file and args.operator_resume_file.exists():
+                stamp=args.operator_resume_file.stat().st_mtime_ns
+                if stamp!=resume_stamp: controller.operator_resume();resume_stamp=stamp
+            if source.live and now-packet.captured_at>args.max_frame_age:
+                emit(controller.stale(now));continue
+            started=time.perf_counter()
+            with contextlib.redirect_stdout(sys.stderr): concepts,evidence,boxes=perception(packet.image)
+            elapsed=time.perf_counter()-started
+            if source.live and time.monotonic()-packet.captured_at>args.max_frame_age:
+                result=controller.stale(time.monotonic())
+            else: result=controller.update(concepts,packet.timestamp_s,evidence)
+            result={**result,'frame_index':packet.index,'processing_ms':round(elapsed*1000,3),'detection_count':len(boxes),'source_mode':'live' if source.live else 'file','frame_age_ms':round((time.monotonic()-packet.captured_at)*1000,3) if source.live else None}
+            emit(result);processed+=1
+            if args.show or args.annotated_output:
+                image=annotate(packet.image,result,boxes)
+                if args.annotated_output:
+                    if writer is None:
+                        args.annotated_output.parent.mkdir(parents=True,exist_ok=True)
+                        fps=source.fps
+                        if not 0<fps<1000: raise ValueError('Supply --input-fps for annotated output when source FPS is unavailable')
+                        writer=cv2.VideoWriter(str(args.annotated_output),cv2.VideoWriter_fourcc(*'mp4v'),fps,(image.shape[1],image.shape[0]))
+                        if not writer.isOpened(): raise RuntimeError('Could not open annotated video writer')
+                    writer.write(image)
+                if args.show:
+                    cv2.imshow('NeSy STOP/GO',image);key=cv2.waitKey(1)&255
+                    if key==ord('r'):controller.operator_resume()
+                    if key==ord('q'):break
+            if args.max_frames and processed>=args.max_frames:break
+        result=controller.stale(time.monotonic() if source.live else controller.last_t or 0.)
+        result['reason']='end_of_stream';emit(result)
+        return 0
+    except KeyboardInterrupt:
+        result=controller.stale(time.monotonic());result['reason']='interrupted';emit(result);return 130
+    except Exception as exc:
+        emit(controller.stale(time.monotonic()))
+        print(f'{type(exc).__name__}: {exc}',file=sys.stderr);return 2
+    finally:
+        if source:source.close()
+        if writer:writer.release()
+        if out:out.close()
+        if args.show:cv2.destroyAllWindows()
+
+if __name__=='__main__':raise SystemExit(main())

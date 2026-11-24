@@ -1,0 +1,49 @@
+{
+  "concept_checkpoint_parity_max_error": 0.0,
+  "live_feature_vs_cached_source_checks": [
+    {
+      "sample": 0,
+      "source": "S07",
+      "camera_time_s": 20.288029,
+      "max_absolute_concept_error": 0.0
+    },
+    {
+      "sample": 100,
+      "source": "S07",
+      "camera_time_s": 30.287993,
+      "max_absolute_concept_error": 0.0
+    },
+    {
+      "sample": 400,
+      "source": "S07",
+      "camera_time_s": 60.287832,
+      "max_absolute_concept_error": 0.0
+    },
+    {
+      "sample": 600,
+      "source": "S07",
+      "camera_time_s": 406.271349,
+      "max_absolute_concept_error": 0.0
+    }
+  ],
+  "controller_tests_passed": 26,
+  "training_performed": false,
+  "device": "NVIDIA A100-PCIE-40GB",
+  "torch": "2.9.1+cu128",
+  "cli_smoke_test": {
+    "source": "S07_E01",
+    "frames": 180,
+    "JSON_only_stdout": true,
+    "JSON_file_matches_stdout": true,
+    "EOF_action": "UNCERTAIN",
+    "phases": [
+      "READY",
+      "WAIT_OPERATOR"
+    ],
+    "min_processing_ms": 38.614,
+    "note": "Actual video and trained perception, no mocked detections. No accuracy claim.",
+    "full_video_decode_passed": true,
+    "codec": "H.264 re-encoded for sharing"
+  },
+  "scope": "Perception parity and controller tests, not a claim of STOP/GO accuracy on the video."
+}

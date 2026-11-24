@@ -1,0 +1,13 @@
+# Experiment weights
+
+This export contains:
+
+- `concepts.pt`: latest NeSy checkpoint, including pretrained depth student and obstacle calibration.
+- `curb.pt`: feature encoder and curb prior used by the checkpoint.
+- `detector.pt`: trained YOLO pedestrian-signal/object detector.
+- `resnet18.pt`: pretrained appearance encoder used to prepare model inputs.
+- `manifest.json`: byte lengths, SHA-256 checksums, camera/domain note and original concept-checkpoint hash.
+
+The runtime verifies checksums before loading. No download from an undocumented experiment path is performed. The converted concept/curb files contain tensor state dictionaries and load with `weights_only=True`. YOLO uses its own checkpoint loader; only load the trusted exported detector file.
+
+The full bundle is approximately 100 MB. Keep these exported files with the program when sharing privately. A source-only copy without them cannot reproduce the predictions.

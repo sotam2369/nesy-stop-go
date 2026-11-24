@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+build/
+dist/
+output/
+*.mp4
+*.bag
+*.mcap
+*.npz
+*.log
+.env
+.env.*
+
+!assets/demo.mp4

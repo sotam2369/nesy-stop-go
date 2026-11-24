@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "files": {
+    "concepts.pt": {
+      "sha256": "de785d74341edd4f5fc838393f7a79f607f4da6666cd0eea5b83efd3c26b01f8",
+      "bytes": 1766503
+    },
+    "curb.pt": {
+      "sha256": "b7aa2b944283d4453a470948e5210261bb01aa0b308753653a508586721aecbc",
+      "bytes": 46111271
+    },
+    "detector.pt": {
+      "sha256": "a2dea6b358502d7259ac4049cd58a10d02114ff7f47b7fe9d944b20ade325ce6",
+      "bytes": 5548826
+    },
+    "resnet18.pt": {
+      "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+      "bytes": 46830571
+    }
+  },
+  "source_model_sha256": "db107c1f43bd57b76d34de4e4aed3bb3d9e3fca4cb5e13cbd209132446e8db1c",
+  "camera": "Single c2 camera, November 2026 experiment; depth scale is camera/domain specific."
+}
