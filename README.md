@@ -19,6 +19,18 @@ pip install -e '.[test]'
 nesy-stop-go --source input.mp4 --weights weights --jsonl output/decisions.jsonl --annotated-output output/review.mp4
 ```
 
+On macOS, run `bash scripts/setup_macos.sh` to create `.venv` and install the
+package. It uses Python 3.11 if present, or installs it with Homebrew. Then
+start the default camera with:
+
+```bash
+.venv/bin/nesy-stop-go --source 0 --weights weights --show
+```
+
+On Apple Silicon, `--device auto` uses the MPS GPU when PyTorch reports it as
+available; otherwise it falls back to CPU. The first live run may prompt macOS
+to grant camera access to the terminal app.
+
 The `weights/` folder must contain `concepts.pt`, `curb.pt`, `detector.pt`, `resnet18.pt`, and their checksum manifest. These are the exported experiment weights, not placeholders. No training recordings are required. See [weights/README.md](weights/README.md).
 
 Webcam and network stream:

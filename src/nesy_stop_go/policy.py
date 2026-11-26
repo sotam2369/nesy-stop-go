@@ -5,6 +5,7 @@ Optional timestamped physical motion feedback is used only to acknowledge curb r
 """
 from dataclasses import asdict, dataclass
 import math
+from .detector import iou
 from .network import CONCEPT_NAMES
 from .timing import TimeActionFilter
 
@@ -14,6 +15,7 @@ class PolicyConfig:
     stop_confirm_s: float = .3
     go_confirm_s: float = 1.
     color_confirm_s: float = 1.
+    red_detection_grace_s: float = 1.0
     curb_confirm_s: float = .3
     minimum_pause_s: float = 3.
     curb_rearm_s: float = 2.
@@ -52,6 +54,7 @@ class Controller:
         self.crosswalk_clear = DurationGate()
         self.curb_armed = True; self.line_armed = False; self.line_position_since = None
         self.in_crosswalk = False; self.color_history = []
+        self.red_track = None
         self.red_seen = False; self.pause_started = None; self.required_pause = 0.
         self.resume_requested = False; self.stop_reason = None
         self.standstill_gate = DurationGate(); self.movement_gate = DurationGate(); self.standstill_seen = False; self.curb_stop_confirmed = False
@@ -67,6 +70,7 @@ class Controller:
     def _clear_short_evidence(self):
         self.curb_gate.reset(); self.curb_clear.reset(); self.line_gate.reset()
         self.line_missing.reset(); self.crosswalk_clear.reset(); self.color_history.clear()
+        self.red_track = None
         self.line_position_since = None; self.line_armed = False
         self.standstill_gate.reset(); self.movement_gate.reset()
 
@@ -75,12 +79,43 @@ class Controller:
         self._clear_short_evidence()
         return {'timestamp_s': float(timestamp_s), 'action': 'UNCERTAIN', 'raw_action': 'UNCERTAIN',
                 'phase': self.phase, 'reason': 'no_fresh_frame', 'stop': None, 'go': None,
-                'await_operator_resume': self.phase == 'WAIT_OPERATOR', 'concepts': {}}
+                'await_operator_resume': self.phase == 'WAIT_OPERATOR',
+                'resume_requested': self.resume_requested, 'concepts': {}}
 
     def _pause(self, phase, reason, minimum):
         self.phase = phase; self.stop_reason = reason
         self.required_pause = minimum; self.pause_started = None; self.resume_requested = False
         self.standstill_seen = False; self.curb_stop_confirmed = False; self.standstill_gate.reset(); self.movement_gate.reset()
+
+    def _tracked_red_confirmed(self, boxes, red, green, t):
+        cfg = self.config
+        if self.red_track is not None and t - self.red_track[2] > cfg.red_detection_grace_s:
+            self.red_track = None
+        if green >= cfg.threshold:
+            self.red_track = None
+            return False
+        if not boxes:
+            return False
+        # The color score is frame-level. Link evidence only while a single
+        # proposal can be associated with the same signal.
+        if len(boxes) != 1:
+            self.red_track = None
+            return False
+        box = boxes[0]
+        since = t
+        if self.red_track is not None:
+            previous_box, previous_since, last_red = self.red_track
+            if iou(box, previous_box) >= .3:
+                since = previous_since
+                self.red_track = (box, since, last_red)
+            else:
+                self.red_track = None
+        # Weak frames can preserve the track, but only fresh red evidence
+        # can extend its lifetime or confirm the crossing phase.
+        if red < cfg.threshold:
+            return False
+        self.red_track = (box, since, t)
+        return t - since + 1e-6 >= cfg.color_confirm_s
 
     def update(self, concepts, timestamp_s, evidence=None):
         t = float(timestamp_s); e = evidence or {}; cfg = self.config; th = cfg.threshold
@@ -96,6 +131,7 @@ class Controller:
         # An invalid external concept combination does not become a GO or clear a latch.
         if red > th and green > th:
             self.color_history.clear()
+            self.red_track = None
             action = self.filter.update('UNCERTAIN', t)
             self.last_result = dict(timestamp_s=t, action=action, raw_action='UNCERTAIN', phase=self.phase,
                 reason='conflicting_signal_concepts', stop=None, go=None, concepts=c,
@@ -106,6 +142,9 @@ class Controller:
             self.color_history.pop(0)
         covered = self.color_history[0][0] <= t-cfg.color_confirm_s+1e-6
         red_confirmed = covered and min(x[1] for x in self.color_history) >= th
+        if 'signal_boxes' in e:
+            tracked_red = self._tracked_red_confirmed(e['signal_boxes'], red, green, t)
+            red_confirmed = red_confirmed or (self.phase == 'WAIT_RED' and tracked_red)
         green_confirmed = covered and min(x[2] for x in self.color_history) >= th
         stable_curb = self.curb_gate.update(curb >= th, t, cfg.curb_confirm_s)
         if self.curb_clear.update(self.phase == 'READY' and curb < .2, t, cfg.curb_rearm_s): self.curb_armed = True
@@ -175,7 +214,8 @@ class Controller:
         reason = self.stop_reason or ('person_in_path' if person >= th else 'vehicle_in_path' if vehicle >= th else 'object_in_path' if obj >= th else 'clear')
         self.last_result = dict(timestamp_s=t, action=action, raw_action=raw, stop=stop, go=go, concepts=c,
             phase=self.phase, reason=reason, pause_elapsed_s=0. if self.pause_started is None else max(0., t-self.pause_started),
-            await_operator_resume=self.phase == 'WAIT_OPERATOR', red_seen=self.red_seen,
+            await_operator_resume=self.phase == 'WAIT_OPERATOR', resume_requested=self.resume_requested,
+            resume_blocked_by_obstacle=obj >= th, red_seen=self.red_seen,
             await_red=self.phase == 'WAIT_RED', await_next_green=self.phase == 'WAIT_GREEN',
             motion_resume=motion_resume, standstill_seen=self.standstill_seen, motion_feedback_valid=valid_motion,
             stop_terms={'object_in_path':obj, 'signal_stop':signal_stop, 'curb_stop':curb_stop, 'held_stop':held_stop})

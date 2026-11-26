@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import csv
 from pathlib import Path
 import queue
+import sys
 import threading
 import time
 import cv2
@@ -50,13 +51,22 @@ class VideoSource:
         try:
             if isinstance(self.source, str) and '://' in self.source:
                 cap = cv2.VideoCapture(self.source, cv2.CAP_FFMPEG, [cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, 5000, cv2.CAP_PROP_READ_TIMEOUT_MSEC, 1500])
-            else: cap = cv2.VideoCapture(self.source)
+            elif isinstance(self.source, int) and sys.platform == 'darwin':
+                cap = cv2.VideoCapture(self.source, cv2.CAP_AVFOUNDATION)
+            else:
+                cap = cv2.VideoCapture(self.source)
             if not cap.isOpened(): raise RuntimeError('Could not open live video source')
             self.fps = self.fps or cap.get(cv2.CAP_PROP_FPS)
+            last_good_frame = time.monotonic()
             while not self.stop.is_set():
                 ok, image = cap.read()
                 now = time.monotonic()
-                if not ok: raise RuntimeError('Live source read failed or timed out')
+                if not ok:
+                    if now - last_good_frame >= 5.0:
+                        raise RuntimeError(f'Live source {self.source} stopped delivering frames')
+                    self.stop.wait(.05)
+                    continue
+                last_good_frame = now
                 self._put(Frame(self.index, now, now, image)); self.index += 1
         except Exception as exc:
             self._put(exc)

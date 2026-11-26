@@ -5,9 +5,10 @@ from pathlib import Path
 import sys
 import time
 import cv2
+import numpy as np
 import torch
 from .features import Perception
-from .overlay import annotate
+from .overlay import RESUME_BUTTON, annotate
 from .policy import Controller, PolicyConfig
 from .source import VideoSource
 from .motion import MotionFeedback
@@ -22,7 +23,7 @@ def parser():
     p.add_argument('--input-fps',type=float)
     p.add_argument('--jsonl',type=Path,help='Also save machine-readable output to this file')
     p.add_argument('--annotated-output',type=Path)
-    p.add_argument('--show',action='store_true',help='Display preview; r=operator resume, q=quit')
+    p.add_argument('--show',action='store_true',help='Display preview; Space/r=resume, f=toggle full screen, q=quit')
     p.add_argument('--max-frames',type=int)
     p.add_argument('--max-frame-age',type=float,default=.5,help='Live frame freshness limit, seconds')
     p.add_argument('--stop-confirm',type=float,default=.3)
@@ -51,7 +52,42 @@ def main(argv=None):
         print(line,flush=True)
         if out: out.write(line+'\n');out.flush()
         last_emit=time.monotonic()
+    window = 'NeSy STOP/GO'
+    window_open = False
+    fullscreen = False
+
+    def preview_controls():
+        nonlocal fullscreen
+        key = cv2.waitKey(1) & 255
+        if key in (ord(' '), ord('r'), ord('R')):
+            controller.operator_resume()
+        if key == ord('f'):
+            fullscreen = not fullscreen
+            mode = cv2.WINDOW_FULLSCREEN if fullscreen else cv2.WINDOW_NORMAL
+            cv2.setWindowProperty(window, cv2.WND_PROP_FULLSCREEN, mode)
+        return key in (ord('q'), 27)
+
+    def preview_click(event, x, y, flags, userdata):
+        left, top, right, bottom = RESUME_BUTTON
+        if event == cv2.EVENT_LBUTTONDOWN and left <= x <= right and top <= y <= bottom:
+            controller.operator_resume()
+
     try:
+        if args.show:
+            cv2.namedWindow(window, cv2.WINDOW_NORMAL)
+            window_open = True
+            cv2.setMouseCallback(window, preview_click)
+            cv2.resizeWindow(window, 1100, 680)
+            waiting_frame = np.zeros((540, 640, 3), dtype=np.uint8)
+            status = controller.stale(time.monotonic())
+            status['reason'] = 'Starting camera and loading model'
+            cv2.imshow(window, annotate(waiting_frame, status, []))
+            cv2.waitKey(1)
+            if args.live or args.source.isdigit() or args.source.startswith(
+                ('rtsp://', 'http://', 'https://', 'udp://', '/dev/video')
+            ):
+                fullscreen = True
+                cv2.setWindowProperty(window, cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
         if args.jsonl:
             args.jsonl.parent.mkdir(parents=True,exist_ok=True);out=args.jsonl.open('w')
         with contextlib.redirect_stdout(sys.stderr):
@@ -65,14 +101,26 @@ def main(argv=None):
             now=time.monotonic()
             if packet is None:
                 if source.eof: break
-                if now-last_frame_at>args.max_frame_age and now-last_emit>=.5: emit(controller.stale(now))
+                if now-last_frame_at>args.max_frame_age and now-last_emit>=.5:
+                    status = controller.stale(now)
+                    emit(status)
+                    if args.show:
+                        cv2.imshow(window, annotate(waiting_frame, status, []))
+                if args.show and preview_controls():
+                    break
                 continue
             last_frame_at=packet.captured_at
             if args.operator_resume_file and args.operator_resume_file.exists():
                 stamp=args.operator_resume_file.stat().st_mtime_ns
                 if stamp!=resume_stamp: controller.operator_resume();resume_stamp=stamp
             if source.live and now-packet.captured_at>args.max_frame_age:
-                emit(controller.stale(now));continue
+                status = controller.stale(now)
+                emit(status)
+                if args.show:
+                    cv2.imshow(window, annotate(waiting_frame, status, []))
+                    if preview_controls():
+                        break
+                continue
             motion_evidence=motion.at(packet.timestamp_s)
             started=time.perf_counter()
             with contextlib.redirect_stdout(sys.stderr): concepts,evidence,boxes=perception(packet.image)
@@ -95,9 +143,9 @@ def main(argv=None):
                         if not writer.isOpened(): raise RuntimeError('Could not open annotated video writer')
                     writer.write(image)
                 if args.show:
-                    cv2.imshow('NeSy STOP/GO',image);key=cv2.waitKey(1)&255
-                    if key==ord('r'):controller.operator_resume()
-                    if key==ord('q'):break
+                    cv2.imshow(window, image)
+                    if preview_controls():
+                        break
             if args.max_frames and processed>=args.max_frames:break
         result=controller.stale(time.monotonic() if source.live else controller.last_t or 0.)
         result['reason']='end_of_stream';emit(result)
@@ -111,6 +159,6 @@ def main(argv=None):
         if source:source.close()
         if writer:writer.release()
         if out:out.close()
-        if args.show:cv2.destroyAllWindows()
+        if window_open:cv2.destroyAllWindows()
 
 if __name__=='__main__':raise SystemExit(main())

@@ -19,7 +19,16 @@ class Perception:
             for name, info in manifest['files'].items():
                 if hashlib.sha256((weights/name).read_bytes()).hexdigest() != info['sha256']:
                     raise ValueError(f'Weight checksum mismatch: {name}')
-        self.device = torch.device('cuda' if torch.cuda.is_available() else 'cpu') if device == 'auto' else torch.device(device)
+        if device == 'auto':
+            # Prefer the GPU available on each supported platform. In particular,
+            # macOS Apple Silicon exposes its GPU through MPS rather than CUDA.
+            if torch.cuda.is_available():
+                device = 'cuda'
+            elif hasattr(torch.backends, 'mps') and torch.backends.mps.is_available():
+                device = 'mps'
+            else:
+                device = 'cpu'
+        self.device = torch.device(device)
         from ultralytics import YOLO
         self.detector = YOLO(str(weights/'detector.pt'))
         self.signal_tiles = signal_tiles
@@ -81,6 +90,7 @@ class Perception:
         metres = torch.expm1(depth[0, :, 0]*np.log(81)).cpu().tolist()
         for k, box in enumerate(ds): box['depth_m'] = metres[k]
         evidence = {
+            'signal_boxes': [d['xyxy'] for d in ds if d['class_id'] in (12, 13)],
             'line_near': any(d['class_id'] == 9 and d['confidence'] >= .15 and d['xyxy'][3]/h >= .92 for d in ds),
             'line_visible': any(d['class_id'] == 9 and d['confidence'] >= .15 for d in ds),
             'crosswalk': any(d['class_id'] == 10 and d['confidence'] >= .3 and d['xyxy'][3]/h >= .55 for d in ds),

@@ -20,7 +20,13 @@ class CurbFeatures(nn.Module):
         e = self.encoder
         x = e.maxpool(e.relu(e.bn1(e.conv1(x))))
         x = e.layer4(e.layer3(e.layer2(e.layer1(x))))
-        return self.project(F.adaptive_avg_pool2d(x, (2, 3)).flatten(1))
+        # MPS cannot pool uneven bins. Keep the checkpoint's pooling geometry
+        # and use CPU for this operation only.
+        if x.device.type == 'mps' and (x.shape[-2] % 2 or x.shape[-1] % 3):
+            pooled = F.adaptive_avg_pool2d(x.cpu(), (2, 3)).to(x.device)
+        else:
+            pooled = F.adaptive_avg_pool2d(x, (2, 3))
+        return self.project(pooled.flatten(1))
 
     def forward(self, full, ground):
         bottom, front = self.encode(ground), self.encode(full)
