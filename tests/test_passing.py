@@ -59,7 +59,7 @@ def test_signal_crossing_arms_task_e_and_stops_after_first_report():
 
     # 4. Mechanism stops after first report: subsequent robots are ignored
     assert not mon.is_armed(True)
-    out_next = mon.update(7.5, True, [_plate_det([400, 320, 450, 360], "123")])
+    out_next = mon.update(7.5, True, [_plate_det([400, 320, 450, 360], "103")])
     assert out_next["task_e_state"] == "REPORTED"
     assert out_next["passing_report"]["number"] == "042"
     assert out_next["passing_tracks"] == []
@@ -68,7 +68,7 @@ def test_signal_crossing_arms_task_e_and_stops_after_first_report():
 def test_following_robot_does_not_trigger_report():
     mon = PassingMonitor(img_w=960, focal_px=520.0, tts=False)
     for k in range(25):
-        out = mon.update(k * 0.1, True, [_plate_det([465, 310, 491, 332], "315")])
+        out = mon.update(k * 0.1, True, [_plate_det([465, 310, 491, 332], "085")])
         assert out["passing_report"] is None
     out_end = mon.update(4.0, True, [])
     assert out_end["task_e_state"] == "ARMED"
@@ -77,12 +77,12 @@ def test_following_robot_does_not_trigger_report():
 
 def test_border_clipped_partial_exit_preserves_number():
     mon = PassingMonitor(img_w=960, focal_px=520.0, tts=False)
-    # Full plates during approach read 042; final half-clipped plate at left edge misreads 999
+    # Full plates during approach read 042; final half-clipped plate at left edge misreads 105
     seq = [
         (1.0, [300, 320, 330, 345], "042"),
         (1.1, [200, 340, 245, 378], "042"),
         (1.2, [80, 365, 145, 420], "042"),
-        (1.3, [0, 385, 28, 440], "999"),
+        (1.3, [0, 385, 28, 440], "105"),
     ]
     for t, box, num in seq:
         mon.update(t, True, [_plate_det(box, num)])

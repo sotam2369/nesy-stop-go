@@ -54,17 +54,26 @@ class PlateTrack:
         clipped = np.clip(probs_3x10, 1e-5, 1.0)
         self.log_probs += weight * np.log(clipped)
 
-    def decoded_number(self) -> tuple[str, float]:
-        digits = []
-        confs = []
+    def decoded_number(self, max_robot_number: int = 105) -> tuple[str, float]:
+        # Softmax per digit, then normalize over valid team numbers 001..max_robot_number
+        probs = []
         for i in range(3):
             lp = self.log_probs[i] - np.max(self.log_probs[i])
             p = np.exp(lp)
             p /= p.sum()
-            best = int(np.argmax(p))
-            digits.append(str(best))
-            confs.append(float(p[best]))
-        return "".join(digits), float(min(confs))
+            probs.append(p)
+        best_num = "001"
+        best_score = -1.0
+        total_score = 0.0
+        for n in range(1, max_robot_number + 1):
+            s = f"{n:03d}"
+            score = float(probs[0][int(s[0])] * probs[1][int(s[1])] * probs[2][int(s[2])])
+            total_score += score
+            if score > best_score:
+                best_score = score
+                best_num = s
+        conf = best_score / max(total_score, 1e-12)
+        return best_num, float(conf)
 
 
 class PassingRobotTracker:
@@ -89,7 +98,7 @@ class PassingRobotTracker:
         aspect = bw / bh
         touches_edge = box[0] <= 3.0 or box[2] >= self.img_w - 3.0
         partial_penalty = 0.15 if (touches_edge or not (0.75 <= aspect <= 1.75)) else 1.0
-        return max(0.05, conf) * min(3.0, bw / 40.0) * partial_penalty
+        return max(0.05, conf) * min(4.0, (bw / 40.0) ** 2) * partial_penalty
 
     def update(self, t: float, detections: list[dict], armed: bool = True) -> dict:
         if not armed or self.reported_number is not None:
@@ -112,6 +121,10 @@ class PassingRobotTracker:
                 pred_x, pred_y = tx, ty
             for idx in unmatched_dets:
                 db = detections[idx]["box"]
+                w_tr = max(1.0, tr.box[2] - tr.box[0])
+                w_db = max(1.0, db[2] - db[0])
+                if w_db < 0.55 * w_tr or w_tr < 0.55 * w_db:
+                    continue
                 v = iou(tr.box, db)
                 dx = 0.5 * (db[0] + db[2]) - pred_x
                 dy = 0.5 * (db[1] + db[3]) - pred_y
@@ -241,13 +254,14 @@ class PlatePerception:
     def __call__(self, image: np.ndarray) -> list[dict]:
         h, w = image.shape[:2]
         dev = 0 if self.device.type == "cuda" else str(self.device)
-        res = self.detector.predict(image, conf=0.25, imgsz=640, verbose=False, device=dev)[0]
+        res = self.detector.predict(image, conf=0.45, imgsz=640, verbose=False, device=dev)[0]
         dets = []
         for b in res.boxes:
             x1, y1, x2, y2 = [float(v) for v in b.xyxy[0]]
             conf = float(b.conf[0])
             ix1, iy1, ix2, iy2 = max(0, int(x1)), max(0, int(y1)), min(w, int(x2)), min(h, int(y2))
-            if ix2 <= ix1 + 4 or iy2 <= iy1 + 4:
+            bw, bh = ix2 - ix1, iy2 - iy1
+            if bw <= 6 or bh <= 6 or y1 < 0.08 * h or not (0.5 <= bw / bh <= 2.0):
                 continue
             crop = cv2.resize(image[iy1:iy2, ix1:ix2], (96, 80))
             tensor = torch.from_numpy(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB).transpose(2, 0, 1).astype(np.float32) / 255.0)[None].to(self.device)
