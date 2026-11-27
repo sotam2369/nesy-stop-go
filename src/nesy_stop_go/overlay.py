@@ -35,6 +35,20 @@ def annotate(frame, result, detections):
         cv2.rectangle(canvas, (label_x, label_y - 30), (label_x + label_width, label_y), (20, 20, 20), -1)
         text(label, label_x + 8, label_y - 8, .65, color, 2)
 
+    for tr in result.get('passing_tracks', []):
+        x1, y1, x2, y2 = (round(v * scale) for v in tr['box'])
+        cv2.rectangle(canvas, (left + x1, top + y1), (left + x2, top + y2), (80, 175, 110), 2)
+        text(f"Plate #{tr['num']} {tr['conf']:.0%}", left + x1, max(24, top + y1 - 8), .58, (120, 205, 145), 2)
+
+    passing_report = result.get('passing_report')
+    if passing_report:
+        banner = canvas.copy()
+        cv2.rectangle(banner, (20, 20), (470, 74), (30, 105, 130), -1)
+        canvas = cv2.addWeighted(banner, 0.78, canvas, 0.22, 0)
+        text(f"PASSING ROBOT: #{passing_report['number']}", 34, 56, .88, (240, 248, 255), 2)
+    elif result.get('task_e_state') == 'ARMED':
+        text('Task E: Armed', 22, 34, .58, (180, 205, 220), 1)
+
     canvas[:, 960:] = (40, 35, 31)
     x = 980
     action = result['action']

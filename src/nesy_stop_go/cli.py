@@ -12,6 +12,7 @@ from .overlay import RESUME_BUTTON, annotate
 from .policy import Controller, PolicyConfig
 from .source import VideoSource
 from .motion import MotionFeedback
+from .passing import PassingMonitor, PlatePerception
 
 def parser():
     p=argparse.ArgumentParser(description='Single-camera video -> concepts -> temporal logic -> STOP/GO/UNCERTAIN')
@@ -31,6 +32,8 @@ def parser():
     p.add_argument('--minimum-pause',type=float,default=3.)
     p.add_argument('--no-signal-tiles',action='store_true',help='Faster full-frame-only detection; reduces small-signal recall')
     p.add_argument('--operator-resume-file',type=Path,help='Touch this file to request non-signal operator resume')
+    p.add_argument('--plate-weights',type=Path,help='Optional directory with plate_detector.pt and digit_reader.pt for Task E')
+    p.add_argument('--no-tts',action='store_true',help='Disable spoken Task E passing-robot announcement')
     motion=p.add_mutually_exclusive_group()
     motion.add_argument('--motion-csv',type=Path,help='Measured motion aligned to file timestamps; only releases non-signal curb latches')
     motion.add_argument('--motion-feedback-file',type=Path,help='Live JSON with monotonic timestamp_s and measured robot_moving')
@@ -92,6 +95,8 @@ def main(argv=None):
             args.jsonl.parent.mkdir(parents=True,exist_ok=True);out=args.jsonl.open('w')
         with contextlib.redirect_stdout(sys.stderr):
             perception=Perception(args.weights,args.device,signal_tiles=not args.no_signal_tiles)
+            plate_perception=PlatePerception(args.plate_weights,args.device) if args.plate_weights else None
+        passing_monitor=PassingMonitor(tts=not args.no_tts) if plate_perception is not None else None
         source=VideoSource(args.source,live=True if args.live else None,timestamps_csv=args.timestamps_csv,input_fps=args.input_fps)
         if source.live and args.motion_csv: raise ValueError('--motion-csv requires file input')
         if not source.live and args.motion_feedback_file: raise ValueError('--motion-feedback-file requires live input')
@@ -130,6 +135,10 @@ def main(argv=None):
             else:
                 evidence.update(motion_evidence)
                 result=controller.update(concepts,packet.timestamp_s,evidence)
+                if passing_monitor is not None:
+                    armed=passing_monitor.is_armed(bool(result.get('signal_crossing_completed')))
+                    plate_dets=plate_perception(packet.image) if armed else []
+                    result={**result,**passing_monitor.update(packet.timestamp_s,bool(result.get('signal_crossing_completed')),plate_dets,img_w=packet.image.shape[1])}
             result={**result,'frame_index':packet.index,'processing_ms':round(elapsed*1000,3),'detection_count':len(boxes),'stop_confirm_s':controller.config.stop_confirm_s,'go_confirm_s':controller.config.go_confirm_s,'source_mode':'live' if source.live else 'file','frame_age_ms':round((time.monotonic()-packet.captured_at)*1000,3) if source.live else None}
             emit(result);processed+=1
             if args.show or args.annotated_output:

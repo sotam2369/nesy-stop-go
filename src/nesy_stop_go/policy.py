@@ -56,6 +56,7 @@ class Controller:
         self.in_crosswalk = False; self.color_history = []
         self.red_track = None
         self.red_seen = False; self.pause_started = None; self.required_pause = 0.
+        self.signal_crossing_completed = False
         self.resume_requested = False; self.stop_reason = None
         self.standstill_gate = DurationGate(); self.movement_gate = DurationGate(); self.standstill_seen = False; self.curb_stop_confirmed = False
 
@@ -201,6 +202,8 @@ class Controller:
         release = (self.phase == 'WAIT_GREEN' and self.red_seen and green_confirmed and minimum_done)
         release |= self.phase == 'WAIT_OPERATOR' and self.resume_requested and minimum_done
         if (release and obj < th) or motion_resume:
+            if self.phase == 'WAIT_GREEN':
+                self.signal_crossing_completed = True
             self.phase = 'READY'; self.pause_started = None; self.resume_requested = False; self.stop_reason = None
         # Product AND and probabilistic OR, applied only to concepts and state.
         signal_stop = red*relevant*curb
@@ -217,6 +220,7 @@ class Controller:
             await_operator_resume=self.phase == 'WAIT_OPERATOR', resume_requested=self.resume_requested,
             resume_blocked_by_obstacle=obj >= th, red_seen=self.red_seen,
             await_red=self.phase == 'WAIT_RED', await_next_green=self.phase == 'WAIT_GREEN',
+            signal_crossing_completed=self.signal_crossing_completed,
             motion_resume=motion_resume, standstill_seen=self.standstill_seen, motion_feedback_valid=valid_motion,
             stop_terms={'object_in_path':obj, 'signal_stop':signal_stop, 'curb_stop':curb_stop, 'held_stop':held_stop})
         return self.last_result
