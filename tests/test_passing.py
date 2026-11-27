@@ -73,3 +73,19 @@ def test_following_robot_does_not_trigger_report():
     out_end = mon.update(4.0, True, [])
     assert out_end["task_e_state"] == "ARMED"
     assert out_end["passing_report"] is None
+
+
+def test_border_clipped_partial_exit_preserves_number():
+    mon = PassingMonitor(img_w=960, focal_px=520.0, tts=False)
+    # Full plates during approach read 042; final half-clipped plate at left edge misreads 999
+    seq = [
+        (1.0, [300, 320, 330, 345], "042"),
+        (1.1, [200, 340, 245, 378], "042"),
+        (1.2, [80, 365, 145, 420], "042"),
+        (1.3, [0, 385, 28, 440], "999"),
+    ]
+    for t, box, num in seq:
+        mon.update(t, True, [_plate_det(box, num)])
+    out = mon.update(2.0, True, [])
+    assert out["task_e_state"] == "REPORTED"
+    assert out["passing_report"]["number"] == "042"

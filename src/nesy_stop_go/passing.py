@@ -83,6 +83,14 @@ class PassingRobotTracker:
         w_px = max(4.0, box[2] - box[0])
         return (0.13 * self.focal_px) / w_px
 
+    def _digit_vote_weight(self, box: list, conf: float) -> float:
+        bw = max(1.0, box[2] - box[0])
+        bh = max(1.0, box[3] - box[1])
+        aspect = bw / bh
+        touches_edge = box[0] <= 3.0 or box[2] >= self.img_w - 3.0
+        partial_penalty = 0.15 if (touches_edge or not (0.75 <= aspect <= 1.75)) else 1.0
+        return max(0.05, conf) * min(3.0, bw / 40.0) * partial_penalty
+
     def update(self, t: float, detections: list[dict], armed: bool = True) -> dict:
         if not armed or self.reported_number is not None:
             return {
@@ -126,8 +134,7 @@ class PassingRobotTracker:
                 tr.min_d_m = min(tr.min_d_m, d_m)
                 tr.max_d_m = max(tr.max_d_m, d_m)
                 tr.frames += 1
-                w = max(0.1, d["conf"]) * min(3.0, (box[2] - box[0]) / 40.0)
-                tr.add_digit_probs(d["digit_probs"], w)
+                tr.add_digit_probs(d["digit_probs"], self._digit_vote_weight(box, d["conf"]))
 
         for idx in unmatched_dets:
             d = detections[idx]
@@ -146,8 +153,7 @@ class PassingRobotTracker:
                 max_d_m=d_m,
                 last_d_m=d_m,
             )
-            w = max(0.1, d["conf"]) * min(3.0, (box[2] - box[0]) / 40.0)
-            tr.add_digit_probs(d["digit_probs"], w)
+            tr.add_digit_probs(d["digit_probs"], self._digit_vote_weight(box, d["conf"]))
             self.tracks[self.next_id] = tr
             self.next_id += 1
 
@@ -235,7 +241,7 @@ class PlatePerception:
     def __call__(self, image: np.ndarray) -> list[dict]:
         h, w = image.shape[:2]
         dev = 0 if self.device.type == "cuda" else str(self.device)
-        res = self.detector.predict(image, conf=0.35, imgsz=640, verbose=False, device=dev)[0]
+        res = self.detector.predict(image, conf=0.25, imgsz=640, verbose=False, device=dev)[0]
         dets = []
         for b in res.boxes:
             x1, y1, x2, y2 = [float(v) for v in b.xyxy[0]]
