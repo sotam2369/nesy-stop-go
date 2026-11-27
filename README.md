@@ -19,6 +19,12 @@ pip install -e '.[test]'
 nesy-stop-go --source input.mp4 --weights weights --jsonl output/decisions.jsonl --annotated-output output/review.mp4
 ```
 
+To also enable **Task E (passing-robot 3-digit plate recognition)** after a signalized crosswalk release (`WAIT_GREEN → READY`), pass `--plate-weights weights` (and optionally `--no-tts` to disable spoken announcements):
+
+```bash
+nesy-stop-go --source 0 --weights weights --plate-weights weights --show
+```
+
 On macOS, run `bash scripts/setup_macos.sh` to create `.venv` and install the
 package. It uses Python 3.11 if present, or installs it with Homebrew. Then
 start the default camera with:
