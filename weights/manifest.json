@@ -2,11 +2,11 @@
   "format_version": 1,
   "files": {
     "concepts.pt": {
-      "sha256": "956e69a609ab2b4bf9ef33f21ed3fc933bbbf300e17e1c480e17886c6152ad47",
+      "sha256": "11ae6697400a648e5dc475d1d0537353c4dadf7d5ef07c4cebedf9ca326de36a",
       "bytes": 3009359
     },
     "curb.pt": {
-      "sha256": "8e3ae8d673defcbbf36b0a93b0d42e2e27c57b06ac1eafb3a52fb8067efa7674",
+      "sha256": "87c26111433f16736acbbed4b517279af029ec819d974cbdb2a61a2b782b79e4",
       "bytes": 46117031
     },
     "detector.pt": {
