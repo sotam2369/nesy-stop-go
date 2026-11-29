@@ -108,6 +108,13 @@ def test_score_probabilities_omits_command_and_reports_reason():
     r_sig = score_probabilities(concepts(signal_red=0.95, signal_relevant=0.95, at_curb=0.95))
     assert r_sig['reason'] == 'signal_stop'
 
+    r_green_curb = score_probabilities(concepts(signal_green=0.9, signal_relevant=0.8, at_curb=0.8))
+    assert r_green_curb['go'] > 0.7 and r_green_curb['stop'] < 0.3
+    assert r_green_curb['reason'] == 'clear'
+
+    r_unsig_curb = score_probabilities(concepts(at_curb=0.85, signal_relevant=0.0))
+    assert r_unsig_curb['stop'] > 0.8 and r_unsig_curb['reason'] == 'at_curb'
+
     r_clear = score_probabilities(concepts())
     assert r_clear['reason'] == 'clear' and r_clear['go'] == 1.0 and r_clear['stop'] == 0.0
 

@@ -52,19 +52,29 @@ def annotate(frame, result, detections):
     canvas[:, 960:] = (40, 35, 31)
     x = 980
     action = result.get('action')
+    stop_p, go_p = result.get('stop'), result.get('go')
+    reason = result.get('reason', '').replace('_', ' ')
     if action in COLORS:
         cv2.rectangle(canvas, (x, 18), (1300, 84), COLORS[action], -1)
         text(action, x + 14, 62, 1.18, (24, 24, 24), 3)
         text(result.get('phase', '').replace('_', ' '), x, 112, .74, thickness=2)
+        text(reason, x, 138, .50)
+        if stop_p is not None and go_p is not None:
+            text(f'STOP {stop_p:.0%}   GO {go_p:.0%}', x, 165, .58, (220, 235, 245), 1)
     else:
-        cv2.rectangle(canvas, (x, 18), (1300, 84), (72, 96, 116), -1)
-        text('PROBS ONLY', x + 14, 60, 1.0, (240, 245, 250), 2)
-        text('NO COMMAND', x, 112, .72, thickness=2)
-    reason = result.get('reason', '').replace('_', ' ')
-    text(reason, x, 138, .50)
-    stop_p, go_p = result.get('stop'), result.get('go')
-    if stop_p is not None and go_p is not None:
-        text(f'STOP {stop_p:.0%}   GO {go_p:.0%}', x, 165, .58, (220, 235, 245), 1)
+        cv2.rectangle(canvas, (x, 18), (1300, 84), (85, 78, 70), -1)
+        if stop_p is not None and go_p is not None:
+            stop_w = max(0, min(320, round(320 * stop_p)))
+            if stop_w > 0:
+                cv2.rectangle(canvas, (x, 18), (x + stop_w, 84), COLORS['STOP'], -1)
+            if stop_w < 320:
+                cv2.rectangle(canvas, (x + stop_w, 18), (1300, 84), COLORS['GO'], -1)
+            cv2.line(canvas, (x + 160, 18), (x + 160, 84), (26, 23, 20), 2)
+            text(f'STOP {stop_p:.0%}', x, 116, .78, COLORS['STOP'], 2)
+            text(f'GO {go_p:.0%}', x + 172, 116, .78, COLORS['GO'], 2)
+        else:
+            text('WAITING', x + 14, 60, 1.0, (220, 220, 220), 2)
+        text(f'Reason: {reason}', x, 148, .58, (235, 235, 235), 1)
     if not detections and not result.get('concepts'):
         message = 'Waiting for camera' if reason == 'no fresh frame' else reason
         text(message, 30, 70, .92, thickness=2)
