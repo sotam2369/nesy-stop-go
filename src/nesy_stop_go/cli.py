@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from .features import Perception
 from .overlay import RESUME_BUTTON, annotate
-from .policy import Controller, PolicyConfig
+from .policy import Controller, PolicyConfig, score_probabilities
 from .source import VideoSource
 from .motion import MotionFeedback
 from .passing import PassingMonitor, PlatePerception
@@ -32,6 +32,7 @@ def parser():
     p.add_argument('--minimum-pause',type=float,default=3.)
     p.add_argument('--no-signal-tiles',action='store_true',help='Faster full-frame-only detection; reduces small-signal recall')
     p.add_argument('--operator-resume-file',type=Path,help='Touch this file to request non-signal operator resume')
+    p.add_argument('--probabilities-only',action='store_true',help='Output STOP/GO probabilities and stop reason only, without issuing STOP/GO commands or using resume/latches')
     p.add_argument('--plate-weights',type=Path,help='Optional directory with plate_detector.pt and digit_reader.pt for Task E')
     p.add_argument('--no-tts',action='store_true',help='Disable spoken Task E passing-robot announcement')
     motion=p.add_mutually_exclusive_group()
@@ -115,23 +116,25 @@ def main(argv=None):
                     break
                 continue
             last_frame_at=packet.captured_at
-            if args.operator_resume_file and args.operator_resume_file.exists():
+            if not args.probabilities_only and args.operator_resume_file and args.operator_resume_file.exists():
                 stamp=args.operator_resume_file.stat().st_mtime_ns
                 if stamp!=resume_stamp: controller.operator_resume();resume_stamp=stamp
             if source.live and now-packet.captured_at>args.max_frame_age:
-                status = controller.stale(now)
+                status = {'timestamp_s': float(now), 'mode': 'probabilities_only', 'stop': None, 'go': None, 'reason': 'no_fresh_frame', 'concepts': {}} if args.probabilities_only else controller.stale(now)
                 emit(status)
                 if args.show:
                     cv2.imshow(window, annotate(waiting_frame, status, []))
                     if preview_controls():
                         break
                 continue
-            motion_evidence=motion.at(packet.timestamp_s)
+            motion_evidence=motion.at(packet.timestamp_s) if not args.probabilities_only else {}
             started=time.perf_counter()
             with contextlib.redirect_stdout(sys.stderr): concepts,evidence,boxes=perception(packet.image)
             elapsed=time.perf_counter()-started
             if source.live and time.monotonic()-packet.captured_at>args.max_frame_age:
-                result=controller.stale(time.monotonic())
+                result={'timestamp_s': float(time.monotonic()), 'mode': 'probabilities_only', 'stop': None, 'go': None, 'reason': 'no_fresh_frame', 'concepts': {}} if args.probabilities_only else controller.stale(time.monotonic())
+            elif args.probabilities_only:
+                result={'timestamp_s': float(packet.timestamp_s), **score_probabilities(concepts, evidence)}
             else:
                 evidence.update(motion_evidence)
                 result=controller.update(concepts,packet.timestamp_s,evidence)
@@ -156,7 +159,8 @@ def main(argv=None):
                     if preview_controls():
                         break
             if args.max_frames and processed>=args.max_frames:break
-        result=controller.stale(time.monotonic() if source.live else controller.last_t or 0.)
+        t_end=time.monotonic() if source.live else controller.last_t or 0.
+        result={'timestamp_s': float(t_end), 'mode': 'probabilities_only', 'stop': None, 'go': None, 'reason': 'end_of_stream', 'concepts': {}} if args.probabilities_only else controller.stale(t_end)
         result['reason']='end_of_stream';emit(result)
         return 0
     except KeyboardInterrupt:

@@ -51,22 +51,30 @@ def annotate(frame, result, detections):
 
     canvas[:, 960:] = (40, 35, 31)
     x = 980
-    action = result['action']
-    cv2.rectangle(canvas, (x, 18), (1300, 84), COLORS[action], -1)
-    text(action, x + 14, 62, 1.18, (24, 24, 24), 3)
-    text(result['phase'].replace('_', ' '), x, 115, .76, thickness=2)
+    action = result.get('action')
+    if action in COLORS:
+        cv2.rectangle(canvas, (x, 18), (1300, 84), COLORS[action], -1)
+        text(action, x + 14, 62, 1.18, (24, 24, 24), 3)
+        text(result.get('phase', '').replace('_', ' '), x, 112, .74, thickness=2)
+    else:
+        cv2.rectangle(canvas, (x, 18), (1300, 84), (72, 96, 116), -1)
+        text('PROBS ONLY', x + 14, 60, 1.0, (240, 245, 250), 2)
+        text('NO COMMAND', x, 112, .72, thickness=2)
     reason = result.get('reason', '').replace('_', ' ')
-    text(reason, x, 145, .52)
+    text(reason, x, 138, .50)
+    stop_p, go_p = result.get('stop'), result.get('go')
+    if stop_p is not None and go_p is not None:
+        text(f'STOP {stop_p:.0%}   GO {go_p:.0%}', x, 165, .58, (220, 235, 245), 1)
     if not detections and not result.get('concepts'):
         message = 'Waiting for camera' if reason == 'no fresh frame' else reason
         text(message, 30, 70, .92, thickness=2)
 
     for index, (name, value) in enumerate(result.get('concepts', {}).items()):
-        y = 190 + index * 49
+        y = 196 + index * 44
         text(name.replace('_', ' '), x, y)
         text(f'{value:.0%}', 1238, y)
-        cv2.rectangle(canvas, (x, y + 10), (1300, y + 17), (85, 78, 70), -1)
-        cv2.rectangle(canvas, (x, y + 10), (x + round(320 * value), y + 17), (255, 210, 100), -1)
+        cv2.rectangle(canvas, (x, y + 9), (1300, y + 16), (85, 78, 70), -1)
+        cv2.rectangle(canvas, (x, y + 9), (x + round(320 * value), y + 16), (255, 210, 100), -1)
 
     if result.get('await_operator_resume'):
         if result.get('resume_requested'):
@@ -81,10 +89,11 @@ def annotate(frame, result, detections):
         text(message, x, 598, .62)
     if 'processing_ms' in result:
         text(f"Inference time  {result['processing_ms']:.0f} ms", x, 642, .62)
-    x1, y1, x2, y2 = RESUME_BUTTON
-    active = result.get('await_operator_resume', False)
-    fill = (255, 210, 100) if active else (76, 67, 59)
-    ink = (24, 24, 24) if active else (210, 210, 210)
-    cv2.rectangle(canvas, (x1, y1), (x2, y2), fill, -1)
-    text('Resume requested' if result.get('resume_requested') else 'Resume  [Space]', x1 + 14, y1 + 29, .72, ink, 2)
+    if result.get('mode') != 'probabilities_only':
+        x1, y1, x2, y2 = RESUME_BUTTON
+        active = result.get('await_operator_resume', False)
+        fill = (255, 210, 100) if active else (76, 67, 59)
+        ink = (24, 24, 24) if active else (210, 210, 210)
+        cv2.rectangle(canvas, (x1, y1), (x2, y2), fill, -1)
+        text('Resume requested' if result.get('resume_requested') else 'Resume  [Space]', x1 + 14, y1 + 29, .72, ink, 2)
     return canvas

@@ -42,6 +42,49 @@ class DurationGate:
         return t-self.since+1e-6 >= duration
     def reset(self): self.since = None
 
+def score_probabilities(concepts, evidence=None, threshold=.5):
+    """Stateless, command-free STOP/GO probability scoring with stop reason; ignores resume/latches."""
+    e = evidence or {}
+    c = {k: float(concepts[k]) for k in CONCEPT_NAMES}
+    if any(not math.isfinite(v) or not 0 <= v <= 1 for v in c.values()):
+        raise ValueError('concepts must be finite probabilities')
+    red, green, relevant, curb = (c[k] for k in CONCEPT_NAMES[:4])
+    obj = c['object_in_path']; person = c['person_in_path']; vehicle = c['vehicle_in_path']
+    static = float(e.get('static_object_in_path', max(0., obj - max(person, vehicle))))
+    if not math.isfinite(static) or not 0 <= static <= 1:
+        raise ValueError('invalid static obstacle evidence')
+    signal_stop = red * relevant * curb
+    curb_stop = curb
+    white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.)
+    stop = 1. - (1. - obj) * (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
+    go = (1. - obj) * (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
+    obs_reason = 'person_in_path' if person >= max(vehicle, static) else 'vehicle_in_path' if vehicle >= static else 'object_in_path'
+    candidates = [
+        (signal_stop, 'signal_stop'),
+        (white_line_stop, 'white_line'),
+        (curb_stop, 'at_curb'),
+        (obj, obs_reason),
+    ]
+    best_val, best_name = max(candidates, key=lambda x: x[0])
+    if signal_stop >= threshold or (signal_stop >= threshold * 0.5 and signal_stop >= obj and signal_stop >= white_line_stop):
+        reason = 'signal_stop'
+    else:
+        reason = best_name if (stop >= threshold or best_val >= threshold * 0.5) else 'clear'
+    return {
+        'mode': 'probabilities_only',
+        'stop': stop,
+        'go': go,
+        'reason': reason,
+        'concepts': c,
+        'stop_terms': {
+            'object_in_path': obj,
+            'signal_stop': signal_stop,
+            'curb_stop': curb_stop,
+            'white_line_stop': white_line_stop,
+        },
+    }
+
+
 class Controller:
     def __init__(self, config=None):
         self.config = config or PolicyConfig()
@@ -208,9 +251,10 @@ class Controller:
         # Product AND and probabilistic OR, applied only to concepts and state.
         signal_stop = red*relevant*curb
         curb_stop = curb if self.curb_armed else 0.
+        white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.)
         held_stop = 1. if self.phase != 'READY' else 0.
-        stop = 1-(1-obj)*(1-signal_stop)*(1-curb_stop)*(1-held_stop)
-        go = (1-obj)*(1-signal_stop)*(1-curb_stop)*(1-held_stop)
+        stop = 1-(1-obj)*(1-signal_stop)*(1-curb_stop)*(1-white_line_stop)*(1-held_stop)
+        go = (1-obj)*(1-signal_stop)*(1-curb_stop)*(1-white_line_stop)*(1-held_stop)
         raw = 'STOP' if stop >= th and go < th else 'GO' if go >= th and stop < th else 'UNCERTAIN'
         action = self.filter.update(raw, t)
         if action == 'STOP' and self.phase != 'READY' and self.pause_started is None: self.pause_started = t
@@ -222,5 +266,5 @@ class Controller:
             await_red=self.phase == 'WAIT_RED', await_next_green=self.phase == 'WAIT_GREEN',
             signal_crossing_completed=self.signal_crossing_completed,
             motion_resume=motion_resume, standstill_seen=self.standstill_seen, motion_feedback_valid=valid_motion,
-            stop_terms={'object_in_path':obj, 'signal_stop':signal_stop, 'curb_stop':curb_stop, 'held_stop':held_stop})
+            stop_terms={'object_in_path':obj, 'signal_stop':signal_stop, 'curb_stop':curb_stop, 'white_line_stop':white_line_stop, 'held_stop':held_stop})
         return self.last_result

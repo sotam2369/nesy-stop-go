@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from nesy_stop_go.policy import Controller, PolicyConfig
+from nesy_stop_go.policy import Controller, PolicyConfig, score_probabilities
 from nesy_stop_go.network import CONCEPT_NAMES
 
 def concepts(**kwargs):
@@ -96,6 +96,20 @@ def test_invalid_values_and_conflicting_signal_do_not_authorize_go():
     assert r['raw_action']=='UNCERTAIN'
     with pytest.raises(ValueError):p.update(concepts(),-1.)
     with pytest.raises(ValueError):PolicyConfig(minimum_pause_s=-1.)
+
+
+def test_score_probabilities_omits_command_and_reports_reason():
+    r_wl = score_probabilities(concepts(white_line_visible=0.9, looking_at_crossing=0.9))
+    assert 'action' not in r_wl and 'raw_action' not in r_wl
+    assert r_wl['mode'] == 'probabilities_only'
+    assert r_wl['stop'] > 0.7 and r_wl['go'] < 0.3
+    assert r_wl['reason'] == 'white_line'
+
+    r_sig = score_probabilities(concepts(signal_red=0.95, signal_relevant=0.95, at_curb=0.95))
+    assert r_sig['reason'] == 'signal_stop'
+
+    r_clear = score_probabilities(concepts())
+    assert r_clear['reason'] == 'clear' and r_clear['go'] == 1.0 and r_clear['stop'] == 0.0
 
 
 @pytest.mark.parametrize('hz',[5,10,20,40])

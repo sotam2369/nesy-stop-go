@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-CONCEPT_NAMES=['signal_red','signal_green','signal_relevant','at_curb','person_in_path','vehicle_in_path','object_in_path','white_line_visible']
+CONCEPT_NAMES=['signal_red','signal_green','signal_relevant','at_curb','person_in_path','vehicle_in_path','object_in_path','white_line_visible','looking_at_crossing']
 
 class CompactGeometryDepthStudent(nn.Module):
  """Pruned exact equivalent of the winning geometry-only student."""
@@ -83,6 +83,8 @@ class CycleConcepts(AdaptedConcepts):
 class DepthCycleConcepts(CycleConcepts):
  def __init__(self):
   super().__init__();self.live_depth=LiveDepthObstacles();self.depth_context=nn.Sequential(nn.LayerNorm(1716),nn.Linear(1716,32),nn.GELU(),nn.Dropout(.15),nn.Linear(32,2));nn.init.zeros_(self.depth_context[-1].weight);nn.init.zeros_(self.depth_context[-1].bias)
+  self.white_line_head=nn.Sequential(nn.LayerNorm(1881),nn.Linear(1881,96),nn.GELU(),nn.Dropout(.4),nn.Linear(96,1));nn.init.zeros_(self.white_line_head[-1].weight);nn.init.zeros_(self.white_line_head[-1].bias)
+  self.looking_at_crossing=nn.Sequential(nn.LayerNorm(1881),nn.Linear(1881,64),nn.GELU(),nn.Dropout(.3),nn.Linear(64,1));nn.init.zeros_(self.looking_at_crossing[-1].weight);nn.init.zeros_(self.looking_at_crossing[-1].bias)
   for module in [self.color_crop,self.color_context,self.color_score]:
    for p in module.parameters():p.requires_grad_(False)
  def train(self,mode=True):
@@ -95,6 +97,10 @@ class DepthCycleConcepts(CycleConcepts):
   summaries=[]
   for k in range(20):
    mask=(classes==k)&(geometry[:,:,0]>= (.02 if k in [12,13] else .15));w=geometry[:,:,0]*mask;total=w.sum(1).clamp(min=1e-6);mean=(depth*w[:,:,None]).sum(1)/total[:,None];nearest=depth[:,:,0].masked_fill(~mask,1).amin(1)*mask.any(1);summaries.extend([mean[:,0],nearest,mean[:,1]])
-  summary=torch.stack(summaries,1);correction=.75*torch.tanh(self.depth_context(torch.cat([visual,summary],1)));signal=((classes==12)|(classes==13))&(geometry[:,:,0]>=.02);rel=torch.sigmoid(torch.logit(c[:,2].clamp(.0001,.9999))+correction[:,0])*signal.any(1);curb=torch.sigmoid(torch.logit(c[:,3].clamp(.0001,.9999))+correction[:,1]);out=torch.cat([c[:,:2],rel[:,None],curb[:,None],c[:,4:]],1)
+  summary=torch.stack(summaries,1);correction=.75*torch.tanh(self.depth_context(torch.cat([visual,summary],1)));signal=((classes==12)|(classes==13))&(geometry[:,:,0]>=.02);rel=torch.sigmoid(torch.logit(c[:,2].clamp(.0001,.9999))+correction[:,0])*signal.any(1);curb=torch.sigmoid(torch.logit(c[:,3].clamp(.0001,.9999))+correction[:,1])
+  cx=torch.cat([visual,curb_features,curb_prior[:,None]],1)
+  white_line=torch.sigmoid(self.white_line_head(cx).squeeze(-1))
+  crossing=torch.sigmoid(self.looking_at_crossing(cx).squeeze(-1))
+  out=torch.cat([c[:,:2],rel[:,None],curb[:,None],c[:,4:7],white_line[:,None],crossing[:,None]],1)
   if return_static:return out,depth,obs,new_static.pow(.5+1.5*torch.sigmoid(self.obstacle_power[2]))
   return (out,depth,obs) if return_depth else out

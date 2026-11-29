@@ -25,6 +25,12 @@ To also enable **Task E (passing-robot 3-digit plate recognition)** after a sign
 nesy-stop-go --source 0 --weights weights --plate-weights weights --show
 ```
 
+For **probabilities-only mode** (outputs `stop`/`go` probabilities and `reason` without issuing `STOP`/`GO` commands or using resume/latches):
+
+```bash
+nesy-stop-go --source input.mp4 --weights weights --probabilities-only --jsonl output/probs.jsonl
+```
+
 On macOS, run `bash scripts/setup_macos.sh` to create `.venv` and install the
 package. It uses Python 3.11 if present, or installs it with Homebrew. Then
 start the default camera with:
