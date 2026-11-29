@@ -51,22 +51,11 @@ def test_far_signal_does_not_arm_wait():
     r=run(Controller(),8,lambda t:(concepts(signal_red=1.,signal_relevant=1.),{}))
     assert r[-1]['action']=='GO';assert all(x['phase']=='READY' for x in r)
 
-def test_person_stop_is_not_latched():
-    def scene(t):
-        v=.95 if 2<=t<4 else 0.
-        return concepts(person_in_path=v,object_in_path=v),{'static_object_in_path':0.}
-    r=run(Controller(),6,scene)
-    assert any(x['action']=='STOP' for x in r)
-    assert not any(x['await_operator_resume'] for x in r)
-    assert r[-1]['action']=='GO'
-
-def test_vehicle_wait_requires_resume_and_clearance():
-    p=Controller()
-    run(p,3,lambda t:(concepts(vehicle_in_path=.9,object_in_path=.9),{}));p.operator_resume()
-    r=run(p,4,lambda t:(concepts(vehicle_in_path=.9,object_in_path=.9),{}),start=3.1)
-    assert r[-1]['action']=='STOP'
-    r=run(p,5.5,lambda t:(concepts(),{}),start=4.1)
-    assert r[-1]['action']=='GO'
+def test_in_path_obstacles_do_not_trigger_stop():
+    r_ctrl = run(Controller(), 4, lambda t: (concepts(person_in_path=.95, vehicle_in_path=.95, object_in_path=.95), {}))
+    assert r_ctrl[-1]['action'] == 'GO' and all(x['phase'] == 'READY' for x in r_ctrl)
+    r_probs = score_probabilities(concepts(person_in_path=.95, vehicle_in_path=.95, object_in_path=.95))
+    assert r_probs['go'] == 1.0 and r_probs['stop'] == 0.0 and r_probs['reason'] == 'clear'
 
 def test_white_line_pause_after_near_line_leaves_view():
     def scene(t):
@@ -196,11 +185,11 @@ def test_unreliable_movement_cannot_clear_curb_latch(kind):
     assert r[-1]['await_operator_resume']
 
 
-def test_movement_release_does_not_clear_obstacle_stop():
+def test_movement_release_clears_even_with_in_path_concept():
     p=Controller();run(p,2,lambda t:motion_scene(t,False))
     r=run(p,3,lambda t:motion_scene(t,True,person_in_path=.9,object_in_path=.9),start=2.1)
     assert any(x['motion_resume'] for x in r)
-    assert r[-1]['phase']=='READY' and r[-1]['action']=='STOP'
+    assert r[-1]['phase']=='READY' and r[-1]['action']=='GO'
 
 
 def test_movement_does_not_clear_white_line_only_latch():

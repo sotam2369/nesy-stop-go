@@ -56,17 +56,15 @@ def score_probabilities(concepts, evidence=None, threshold=.5):
     signal_stop = red * relevant * curb
     curb_stop = curb * (1. - green * relevant)
     white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.)
-    stop = 1. - (1. - obj) * (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
-    go = (1. - obj) * (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
-    obs_reason = 'person_in_path' if person >= max(vehicle, static) else 'vehicle_in_path' if vehicle >= static else 'object_in_path'
+    stop = 1. - (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
+    go = (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
     candidates = [
         (signal_stop, 'signal_stop'),
         (white_line_stop, 'white_line'),
         (curb_stop, 'at_curb'),
-        (obj, obs_reason),
     ]
     best_val, best_name = max(candidates, key=lambda x: x[0])
-    if signal_stop >= threshold or (signal_stop >= threshold * 0.5 and signal_stop >= obj and signal_stop >= white_line_stop):
+    if signal_stop >= threshold or (signal_stop >= threshold * 0.5 and signal_stop >= white_line_stop):
         reason = 'signal_stop'
     else:
         reason = best_name if (stop >= threshold or best_val >= threshold * 0.5) else 'clear'
@@ -77,7 +75,7 @@ def score_probabilities(concepts, evidence=None, threshold=.5):
         'reason': reason,
         'concepts': c,
         'stop_terms': {
-            'object_in_path': obj,
+            'object_in_path': 0.,
             'signal_stop': signal_stop,
             'curb_stop': curb_stop,
             'white_line_stop': white_line_stop,
@@ -217,8 +215,6 @@ class Controller:
                 self.red_seen = bool(red_confirmed)
                 self._pause('WAIT_GREEN' if signal_here and self.red_seen else 'WAIT_RED' if signal_here else 'WAIT_OPERATOR',
                             'white_line' if line_event else 'at_curb', cfg.minimum_pause_s)
-            elif (cfg.latch_vehicle and vehicle >= th) or (cfg.latch_static and static >= th):
-                self._pause('WAIT_OPERATOR', 'vehicle_in_path' if vehicle >= th else 'object_in_path', 0.)
         if self.phase == 'WAIT_OPERATOR' and self.stop_reason in ['at_curb','white_line'] and stable_curb:
             self.curb_stop_confirmed = True
         # Signal relevance starts a wait only at a verified curb/line position.
@@ -244,7 +240,7 @@ class Controller:
         minimum_done = self.pause_started is not None and elapsed+1e-6 >= self.required_pause
         release = (self.phase == 'WAIT_GREEN' and self.red_seen and green_confirmed and minimum_done)
         release |= self.phase == 'WAIT_OPERATOR' and self.resume_requested and minimum_done
-        if (release and obj < th) or motion_resume:
+        if release or motion_resume:
             if self.phase == 'WAIT_GREEN':
                 self.signal_crossing_completed = True
             self.phase = 'READY'; self.pause_started = None; self.resume_requested = False; self.stop_reason = None
@@ -253,18 +249,18 @@ class Controller:
         curb_stop = curb if self.curb_armed else 0.
         white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.)
         held_stop = 1. if self.phase != 'READY' else 0.
-        stop = 1-(1-obj)*(1-signal_stop)*(1-curb_stop)*(1-white_line_stop)*(1-held_stop)
-        go = (1-obj)*(1-signal_stop)*(1-curb_stop)*(1-white_line_stop)*(1-held_stop)
+        stop = 1-(1-signal_stop)*(1-curb_stop)*(1-white_line_stop)*(1-held_stop)
+        go = (1-signal_stop)*(1-curb_stop)*(1-white_line_stop)*(1-held_stop)
         raw = 'STOP' if stop >= th and go < th else 'GO' if go >= th and stop < th else 'UNCERTAIN'
         action = self.filter.update(raw, t)
         if action == 'STOP' and self.phase != 'READY' and self.pause_started is None: self.pause_started = t
-        reason = self.stop_reason or ('person_in_path' if person >= th else 'vehicle_in_path' if vehicle >= th else 'object_in_path' if obj >= th else 'clear')
+        reason = self.stop_reason or 'clear'
         self.last_result = dict(timestamp_s=t, action=action, raw_action=raw, stop=stop, go=go, concepts=c,
             phase=self.phase, reason=reason, pause_elapsed_s=0. if self.pause_started is None else max(0., t-self.pause_started),
             await_operator_resume=self.phase == 'WAIT_OPERATOR', resume_requested=self.resume_requested,
-            resume_blocked_by_obstacle=obj >= th, red_seen=self.red_seen,
+            resume_blocked_by_obstacle=False, red_seen=self.red_seen,
             await_red=self.phase == 'WAIT_RED', await_next_green=self.phase == 'WAIT_GREEN',
             signal_crossing_completed=self.signal_crossing_completed,
             motion_resume=motion_resume, standstill_seen=self.standstill_seen, motion_feedback_valid=valid_motion,
-            stop_terms={'object_in_path':obj, 'signal_stop':signal_stop, 'curb_stop':curb_stop, 'white_line_stop':white_line_stop, 'held_stop':held_stop})
+            stop_terms={'object_in_path':0., 'signal_stop':signal_stop, 'curb_stop':curb_stop, 'white_line_stop':white_line_stop, 'held_stop':held_stop})
         return self.last_result
