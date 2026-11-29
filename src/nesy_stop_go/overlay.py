@@ -8,6 +8,9 @@ RESUME_BUTTON = (980, 659, 1300, 704)
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
 
+HIDDEN_CONCEPTS = {'person_in_path', 'vehicle_in_path', 'object_in_path'}
+
+
 def annotate(frame, result, detections):
     height, width = frame.shape[:2]
     scale = min(960 / width, 720 / height)
@@ -79,7 +82,8 @@ def annotate(frame, result, detections):
         message = 'Waiting for camera' if reason == 'no fresh frame' else reason
         text(message, 30, 70, .92, thickness=2)
 
-    for index, (name, value) in enumerate(result.get('concepts', {}).items()):
+    displayed_concepts = [(name, value) for name, value in result.get('concepts', {}).items() if name not in HIDDEN_CONCEPTS]
+    for index, (name, value) in enumerate(displayed_concepts):
         y = 196 + index * 44
         text(name.replace('_', ' '), x, y)
         text(f'{value:.0%}', 1238, y)
@@ -90,8 +94,6 @@ def annotate(frame, result, detections):
         if result.get('resume_requested'):
             if reason == 'no fresh frame':
                 message = 'Waiting for a fresh frame'
-            elif result.get('resume_blocked_by_obstacle'):
-                message = 'Waiting for path to clear'
             else:
                 message = 'Waiting for minimum stop'
         else:
