@@ -144,4 +144,4 @@ nesy-stop-go --source 0 --weights weights --motion-feedback-file /tmp/robot-moti
 
 File format: `{"timestamp_s": 12345.6, "robot_moving": true}`. The timestamp must use the same local monotonic clock as capture, ideally obtained from `time.monotonic()` on receipt of a fresh measured-motion sample. Write via a temporary file and atomic rename. Stale, future, malformed or unknown feedback cannot clear a latch. In the Python API, pass these as `robot_moving` and `motion_timestamp_s` in the evidence dictionary.
 
-Latest checkpoint: [Day 2 robustness results and training details](docs/DAY2_ROBUSTNESS.md).
+Latest checkpoint: [spatial curb results and training details](docs/SPATIAL_CURB.md).

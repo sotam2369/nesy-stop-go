@@ -1,35 +1,157 @@
 {
   "format_version": 1,
   "files": {
-    "concepts.pt": {
-      "bytes": 3005135,
-      "sha256": "6bb5c85dd14c8ae7d3fb89b52f598e46d89326b6f0b0d660c96cd323ac1bca66"
+    "curb_encoder.pt": {
+      "bytes": 88588501,
+      "sha256": "b6cd0909248bd2e52826e9a3b885bfa954ecbb213f5a3abf458ac6ae343fdcee"
+    },
+    "digit_reader.pt": {
+      "bytes": 2186441,
+      "sha256": "b61f97475613f97cf9996b0dfea4ce054ca7a86d640103ca29b7030e3f6ece06"
+    },
+    "curb_spatial.pt": {
+      "bytes": 391362,
+      "sha256": "379dd4c7c2fddfc4c40b63bd6f2d81d203d67947925531a32e841b2b1a0e92ab"
+    },
+    "plate_detector.pt": {
+      "bytes": 5483098,
+      "sha256": "ea03edbbe92b158ddd8320cba4bef8a49ea45266ab21c0db3eccecb03c082223"
+    },
+    "detector.pt": {
+      "bytes": 5548826,
+      "sha256": "a2dea6b358502d7259ac4049cd58a10d02114ff7f47b7fe9d944b20ade325ce6"
     },
     "curb.pt": {
       "bytes": 46111271,
-      "sha256": "c251f77cd0508a9c0a7756705c87be4ddbf8611ad84777b2886d1ba1dacdeb87"
+      "sha256": "4a1ff3511345e0503c033570894ea79b8ccf85ef6df13a91ec13ca87b0722f4a"
     },
-    "detector.pt": {
-      "sha256": "a2dea6b358502d7259ac4049cd58a10d02114ff7f47b7fe9d944b20ade325ce6",
-      "bytes": 5548826
+    "concepts.pt": {
+      "bytes": 3005135,
+      "sha256": "8c6a9b4d6b56256f36189cb01a9b3345ee6fddf57de6e2f092caf28e113edb9e"
     },
     "resnet18.pt": {
-      "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
-      "bytes": 46830571
+      "bytes": 46830571,
+      "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
     }
   },
   "source_model_sha256": "db107c1f43bd57b76d34de4e4aed3bb3d9e3fca4cb5e13cbd209132446e8db1c",
   "camera": "Single c2 camera, November 2026 experiment; depth scale is camera/domain specific.",
+  "spatial_curb": {
+    "feature_source": "depth_anything_v2_vits",
+    "encoder": "Frozen metric Depth Anything V2 ViT-S/DINOv2 encoder, no depth decoder",
+    "input_size": [
+      322,
+      224
+    ],
+    "views": [
+      "full",
+      "ground_from_40pct_height"
+    ],
+    "feature_size": [
+      2,
+      384,
+      14,
+      20
+    ],
+    "feature_precision": "float16 cache; float32 learned head",
+    "head_parameters": 91937,
+    "supervision": "Final STOP/GO through unchanged fuzzy rules; existing white-line negatives; no new manual curb concepts",
+    "curb_fusion": "Spatial head replaces only at_curb; other atoms retain the held-out combined_seed2 base",
+    "validation_clips_excluded": [
+      "02-05m34s-05m36s",
+      "09-22m05s-22m09s",
+      "104953-01-02m02s-02m07s-white-line",
+      "104953-02-02m21s-03m01s-traffic-light",
+      "104953-05-07m37s-07m39s",
+      "104953-07-09m13s-09m15s"
+    ],
+    "Day2_GO_training_samples": 541,
+    "config": {
+      "name": "dino_balanced",
+      "epochs": 10,
+      "lr": 0.0004,
+      "seed": 20261203,
+      "old_weight": 0.3,
+      "go_weight": 0.5,
+      "init": "combined_seed2",
+      "no_day2_go": false,
+      "standalone": true,
+      "dino": true,
+      "safe_go": true,
+      "teacher": null,
+      "student_init": null,
+      "kd_weight": 1.0,
+      "schedule_epochs": 50,
+      "minimum_go": 0.985
+    },
+    "selected": {
+      "groups": {
+        "02-05m34s-05m36s": {
+          "n": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "mean_stop": 0.9952926635742188,
+          "minimum_stop": 0.9935842752456665
+        },
+        "09-22m05s-22m09s": {
+          "n": 40,
+          "correct": 40,
+          "accuracy": 1.0,
+          "mean_stop": 0.7985808849334717,
+          "minimum_stop": 0.5213890075683594
+        },
+        "102202": {
+          "n": 759,
+          "correct": 753,
+          "accuracy": 0.9920948616600791,
+          "mean_stop": 0.0971876010298729,
+          "minimum_stop": 0.023859679698944092
+        },
+        "104953": {
+          "n": 277,
+          "correct": 276,
+          "accuracy": 0.9963898916967509,
+          "mean_stop": 0.07876727730035782,
+          "minimum_stop": 0.01270592212677002
+        },
+        "104953-01-02m02s-02m07s-white-line": {
+          "n": 50,
+          "correct": 47,
+          "accuracy": 0.94,
+          "mean_stop": 0.891244649887085,
+          "minimum_stop": 0.1855354905128479
+        },
+        "104953-02-02m21s-03m01s-traffic-light": {
+          "n": 400,
+          "correct": 365,
+          "accuracy": 0.9125,
+          "mean_stop": 0.9048921465873718,
+          "minimum_stop": 0.04931926727294922
+        },
+        "104953-05-07m37s-07m39s": {
+          "n": 20,
+          "correct": 20,
+          "accuracy": 1.0,
+          "mean_stop": 0.9699389338493347,
+          "minimum_stop": 0.5233095288276672
+        },
+        "104953-07-09m13s-09m15s": {
+          "n": 20,
+          "correct": 19,
+          "accuracy": 0.95,
+          "mean_stop": 0.8798708915710449,
+          "minimum_stop": 0.4042770266532898
+        }
+      },
+      "score": 1.1595257571001176,
+      "epoch": 10,
+      "loss": 7.971518207341433,
+      "elapsed_s": 21.805370330810547
+    },
+    "validation_scope": "Development selection, six STOP clips and adjacent GO buffers excluded; GO denominators differ from prior all-GO audit. No full-data refit."
+  },
   "training_update": {
-    "base_commit": "a855d73",
-    "method": "Three training views: clean, geometric/photometric, ground-shadow. Layer4 visual adaptation with frozen fusion heads, BN statistics and signal/relevance/depth branches; EMA 0.99.",
-    "items": 5815,
-    "Day2_GO_training_frames": 0,
-    "validation_scope": "Six Day2 clips excluded during recipe validation; included only in fixed-epoch all-data refit. Validation recipe results are not held-out results for the final fit.",
-    "deployment_stabilization": "50% compatible-parameter average with a855d73 for curb/white-line/crossing branches; signal color, relevance, depth_context and depth student retained exactly. One runtime model.",
-    "seed": 20261202,
-    "epochs": 5,
-    "schedule_epochs": 30,
-    "runtime_architecture_changed": false
+    "method": "Spatial curb concept learning; see spatial_curb metadata and docs/SPATIAL_CURB.md",
+    "full_data_refit": false
   }
 }

@@ -1,3 +1,7 @@
+# Historical 0.1.2 recipe
+
+The current checkpoint uses [spatial curb learning](../spatial_curb/README.md). This directory retains the preceding experiment for provenance.
+
 # Day 2 encoder adaptation
 
 This directory records the selected December 1 adaptation, not a new inference architecture. See [results and limitations](../../docs/DAY2_ROBUSTNESS.md).

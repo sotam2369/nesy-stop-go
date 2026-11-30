@@ -1,0 +1,204 @@
+{
+  "model": "dino_balanced",
+  "base": "combined_seed2 held-out model",
+  "train_original_items": 5345,
+  "new_GO_items": 541,
+  "frame_training": true,
+  "manual_concept_labels_added": 0,
+  "validation": {
+    "model": "dino_balanced_export",
+    "weights_sha256": {
+      "curb_encoder.pt": "b6cd0909248bd2e52826e9a3b885bfa954ecbb213f5a3abf458ac6ae343fdcee",
+      "digit_reader.pt": "b61f97475613f97cf9996b0dfea4ce054ca7a86d640103ca29b7030e3f6ece06",
+      "curb_spatial.pt": "379dd4c7c2fddfc4c40b63bd6f2d81d203d67947925531a32e841b2b1a0e92ab",
+      "plate_detector.pt": "ea03edbbe92b158ddd8320cba4bef8a49ea45266ab21c0db3eccecb03c082223",
+      "detector.pt": "a2dea6b358502d7259ac4049cd58a10d02114ff7f47b7fe9d944b20ade325ce6",
+      "curb.pt": "4a1ff3511345e0503c033570894ea79b8ccf85ef6df13a91ec13ca87b0722f4a",
+      "concepts.pt": "8c6a9b4d6b56256f36189cb01a9b3345ee6fddf57de6e2f092caf28e113edb9e",
+      "resnet18.pt": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+    },
+    "scope": "Six STOP clips excluded from base and spatial training. 541 Day2 GO samples used for new spatial training; these and five-second adjacent block buffers excluded from GO evaluation. GO outside annotations remains assumed truth. Repeated development validation, not blind.",
+    "groups": {
+      "02-05m34s-05m36s": {
+        "n": 20,
+        "correct": 20,
+        "accuracy": 1.0
+      },
+      "09-22m05s-22m09s": {
+        "n": 40,
+        "correct": 40,
+        "accuracy": 1.0
+      },
+      "104953-01-02m02s-02m07s-white-line": {
+        "n": 50,
+        "correct": 47,
+        "accuracy": 0.94
+      },
+      "104953-02-02m21s-03m01s-traffic-light": {
+        "n": 400,
+        "correct": 365,
+        "accuracy": 0.9125
+      },
+      "104953-05-07m37s-07m39s": {
+        "n": 20,
+        "correct": 20,
+        "accuracy": 1.0
+      },
+      "104953-07-09m13s-09m15s": {
+        "n": 20,
+        "correct": 19,
+        "accuracy": 0.95
+      },
+      "102202": {
+        "n": 759,
+        "correct": 753,
+        "accuracy": 0.9920948616600791
+      },
+      "104953": {
+        "n": 277,
+        "correct": 276,
+        "accuracy": 0.9963898916967509
+      }
+    },
+    "native_inference": true,
+    "elapsed_s": 95.00597167015076
+  },
+  "source_context": {
+    "source_start_s": 1315,
+    "source_end_s": 1335,
+    "annotated_STOP_interval_s": [
+      1325,
+      1329
+    ],
+    "correct_STOP": 39,
+    "STOP_frames": 40,
+    "note": "Original full-source encoding: one borderline missed frame at 1325.0 s. Separate compressed val09 clip scores 40/40. Approach/departure margins are not independent frame-level GO labels."
+  },
+  "stress": {
+    "selection_use": "Not used for training or checkpoint selection. Fixed photometric stress conditions, two held-out curb clips.",
+    "scores": {
+      "09-22m05s-22m09s.mp4:clean:previous_75pct": {
+        "n": 40,
+        "STOP_fraction": 0.75,
+        "mean_stop": 0.6170622908661951
+      },
+      "09-22m05s-22m09s.mp4:clean:spatial_dino": {
+        "n": 40,
+        "STOP_fraction": 1.0,
+        "mean_stop": 0.798336852811828
+      },
+      "09-22m05s-22m09s.mp4:dark_gamma:previous_75pct": {
+        "n": 40,
+        "STOP_fraction": 0.675,
+        "mean_stop": 0.5652355860828535
+      },
+      "09-22m05s-22m09s.mp4:dark_gamma:spatial_dino": {
+        "n": 40,
+        "STOP_fraction": 0.975,
+        "mean_stop": 0.7517293723884702
+      },
+      "09-22m05s-22m09s.mp4:light_gamma:previous_75pct": {
+        "n": 40,
+        "STOP_fraction": 0.7,
+        "mean_stop": 0.6059366704270015
+      },
+      "09-22m05s-22m09s.mp4:light_gamma:spatial_dino": {
+        "n": 40,
+        "STOP_fraction": 1.0,
+        "mean_stop": 0.7937440289326239
+      },
+      "09-22m05s-22m09s.mp4:extra_ground_shadow:previous_75pct": {
+        "n": 40,
+        "STOP_fraction": 0.1,
+        "mean_stop": 0.35350039190302407
+      },
+      "09-22m05s-22m09s.mp4:extra_ground_shadow:spatial_dino": {
+        "n": 40,
+        "STOP_fraction": 0.725,
+        "mean_stop": 0.649159165632289
+      },
+      "104953-07-09m13s-09m15s.mp4:clean:previous_75pct": {
+        "n": 20,
+        "STOP_fraction": 0.85,
+        "mean_stop": 0.837612585533132
+      },
+      "104953-07-09m13s-09m15s.mp4:clean:spatial_dino": {
+        "n": 20,
+        "STOP_fraction": 0.95,
+        "mean_stop": 0.8798535257354286
+      },
+      "104953-07-09m13s-09m15s.mp4:dark_gamma:previous_75pct": {
+        "n": 20,
+        "STOP_fraction": 0.85,
+        "mean_stop": 0.8625578055526899
+      },
+      "104953-07-09m13s-09m15s.mp4:dark_gamma:spatial_dino": {
+        "n": 20,
+        "STOP_fraction": 0.9,
+        "mean_stop": 0.8387309833183842
+      },
+      "104953-07-09m13s-09m15s.mp4:light_gamma:previous_75pct": {
+        "n": 20,
+        "STOP_fraction": 0.8,
+        "mean_stop": 0.8262314173139872
+      },
+      "104953-07-09m13s-09m15s.mp4:light_gamma:spatial_dino": {
+        "n": 20,
+        "STOP_fraction": 0.95,
+        "mean_stop": 0.8997019106534416
+      },
+      "104953-07-09m13s-09m15s.mp4:extra_ground_shadow:previous_75pct": {
+        "n": 20,
+        "STOP_fraction": 0.8,
+        "mean_stop": 0.8188968961373652
+      },
+      "104953-07-09m13s-09m15s.mp4:extra_ground_shadow:spatial_dino": {
+        "n": 20,
+        "STOP_fraction": 1.0,
+        "mean_stop": 0.8654026218517075
+      }
+    }
+  },
+  "runtime": {
+    "device": "NVIDIA A100-PCIE-40GB",
+    "input_shape": [
+      620,
+      960,
+      3
+    ],
+    "input": "One decoded camera frame, no file decode time included",
+    "warmup": 5,
+    "iterations": 25,
+    "measurements": {
+      "previous": {
+        "median_ms": 39.42964400630444,
+        "p95_ms": 42.174332053400576,
+        "median_fps": 25.36162892670573,
+        "peak_allocated_MB": 276.3251953125,
+        "peak_reserved_MB": 356.0
+      },
+      "spatial": {
+        "median_ms": 51.445012097246945,
+        "p95_ms": 52.40424491930753,
+        "median_fps": 19.43823043737829,
+        "peak_allocated_MB": 362.5625,
+        "peak_reserved_MB": 446.0
+      }
+    }
+  },
+  "verification": {
+    "local_tests_passed": 45,
+    "CLI_source_only_val09": {
+      "frames": 40,
+      "correct_STOP": 40
+    },
+    "capture_warmup": {
+      "performed_before_capture": true,
+      "first_three_processing_ms": [
+        60.398,
+        64.874,
+        55.873
+      ]
+    }
+  }
+}

@@ -14,8 +14,9 @@ from .detector import detect_variants
 class Perception:
     def __init__(self, weights, device='auto', verify=True, signal_tiles=True):
         weights = Path(weights)
+        manifest_path = weights/'manifest.json'
+        manifest = json.loads(manifest_path.read_text()) if verify or manifest_path.exists() else {}
         if verify:
-            manifest = json.loads((weights/'manifest.json').read_text())
             for name, info in manifest['files'].items():
                 if hashlib.sha256((weights/name).read_bytes()).hexdigest() != info['sha256']:
                     raise ValueError(f'Weight checksum mismatch: {name}')
@@ -40,12 +41,33 @@ class Perception:
         self.curb.load_state_dict(torch.load(weights/'curb.pt', map_location='cpu', weights_only=True)['state'])
         self.model = DepthCycleConcepts().to(self.device).eval()
         self.model.load_state_dict(torch.load(weights/'concepts.pt', map_location='cpu', weights_only=True)['state'])
+        self.spatial_curb = manifest.get('spatial_curb')
+        if self.spatial_curb:
+            if self.spatial_curb['feature_source'] != 'depth_anything_v2_vits':
+                raise ValueError('Unsupported spatial curb encoder')
+            if verify and not {'curb_encoder.pt', 'curb_spatial.pt'} <= manifest['files'].keys():
+                raise ValueError('Spatial curb weights must be covered by the checksum manifest')
+            # Both modules are local, checksum-verified TorchScript artifacts.
+            # Only the pretrained encoder is used; no depth decoder runs here.
+            # Its uneven patch pooling is unsupported on MPS; run this branch
+            # on CPU there, as for the legacy curb pooling fallback.
+            self.spatial_device = torch.device('cpu') if self.device.type == 'mps' else self.device
+            self.curb_encoder = torch.jit.load(str(weights/'curb_encoder.pt'), map_location=self.spatial_device).eval()
+            self.curb_spatial_head = torch.jit.load(str(weights/'curb_spatial.pt'), map_location=self.spatial_device).eval()
         self.mean = torch.tensor([.485, .456, .406], device=self.device)[None, :, None, None]
         self.std = torch.tensor([.229, .224, .225], device=self.device)[None, :, None, None]
 
     def _encode_input(self, images, size):
         array = np.stack([cv2.cvtColor(cv2.resize(im, size), cv2.COLOR_BGR2RGB).transpose(2, 0, 1) for im in images])
         return (torch.as_tensor(array, device=self.device).float()/255-self.mean)/self.std
+
+    def warmup(self):
+        """Compile fixed-shape inference paths before opening a live stream."""
+        image = np.zeros((620, 960, 3), dtype=np.uint8)
+        for _ in range(3):
+            self(image)
+        if self.device.type == 'cuda':
+            torch.cuda.synchronize(self.device)
 
     @torch.inference_mode()
     def __call__(self, image):
@@ -86,6 +108,14 @@ class Perception:
             cl[0, :len(g)] = torch.as_tensor(classes, device=self.device)
         base = torch.zeros((1, 6), device=self.device); static = torch.zeros(1, device=self.device)
         values, depth, _, static_atom = self.model(visual, cf, cp, base, static, gg, cl, cc, scene, return_static=True)
+        if self.spatial_curb:
+            spatial_pair = self._encode_input([image, ground], (322, 224)).to(self.spatial_device)
+            with torch.autocast('cuda', dtype=torch.float16, enabled=self.spatial_device.type == 'cuda'):
+                spatial = self.curb_encoder(spatial_pair)
+            # Match the feature-cache precision used during training. The head
+            # predicts a concept logit, never an action or a rule override.
+            logit = self.curb_spatial_head(spatial.half().float()[None])
+            values[:, 3] = torch.sigmoid(logit).to(values.device)
         concepts = dict(zip(CONCEPT_NAMES, values[0].cpu().tolist()))
         metres = torch.expm1(depth[0, :, 0]*np.log(81)).cpu().tolist()
         for k, box in enumerate(ds): box['depth_m'] = metres[k]

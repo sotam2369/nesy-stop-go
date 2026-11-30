@@ -96,6 +96,8 @@ def main(argv=None):
             args.jsonl.parent.mkdir(parents=True,exist_ok=True);out=args.jsonl.open('w')
         with contextlib.redirect_stdout(sys.stderr):
             perception=Perception(args.weights,args.device,signal_tiles=not args.no_signal_tiles)
+            if getattr(perception, 'spatial_curb', None):
+                perception.warmup()
             plate_perception=PlatePerception(args.plate_weights,args.device) if args.plate_weights else None
         passing_monitor=PassingMonitor(tts=not args.no_tts) if plate_perception is not None else None
         source=VideoSource(args.source,live=True if args.live else None,timestamps_csv=args.timestamps_csv,input_fps=args.input_fps)

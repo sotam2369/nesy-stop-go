@@ -1,5 +1,7 @@
 # Current experiment model
 
+Current version 0.1.3 uses [spatial curb learning](SPATIAL_CURB.md): a frozen Depth Anything V2 Small encoder plus a learned spatial head supplies `at_curb`. It replaces the older fused curb prediction. Six Day 2 STOP clips remain excluded; 541 separated GO examples were added. The exported model was validated directly, without an all-data refit. The notes below describe earlier components and development history; the spatial report defines the current Day 2 split and runtime cost.
+
 December 1 update: curb encoder adapted with ground-shadow augmentation and final all-data fitting. See [Day 2 results, training procedure and limitations](DAY2_ROBUSTNESS.md), which supersedes the earlier split description for the November 28/29 data. Signal/relevance/depth parameters are unchanged from a855d73. Person/vehicle/object path scores are diagnostic only and excluded from STOP/GO and latching.
 
 This is the November 2026 single-c2-camera checkpoint exported from the working experiment. Input is one BGR camera frame. Full, near and ground crops are from that same frame. Approximate camera shape in the experiments was 1440×930; changing lens, pose, field of view or domain can change concept calibration and depth scale.
