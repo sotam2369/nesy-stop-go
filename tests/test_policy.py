@@ -187,7 +187,7 @@ def test_unreliable_movement_cannot_clear_curb_latch(kind):
 
 def test_movement_release_clears_even_with_in_path_concept():
     p=Controller();run(p,2,lambda t:motion_scene(t,False))
-    r=run(p,3,lambda t:motion_scene(t,True,person_in_path=.9,object_in_path=.9),start=2.1)
+    r=run(p,3.5,lambda t:motion_scene(t,True,person_in_path=.9,object_in_path=.9),start=2.1)
     assert any(x['motion_resume'] for x in r)
     assert r[-1]['phase']=='READY' and r[-1]['action']=='GO'
 

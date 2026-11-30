@@ -2,12 +2,12 @@
   "format_version": 1,
   "files": {
     "concepts.pt": {
-      "sha256": "11ae6697400a648e5dc475d1d0537353c4dadf7d5ef07c4cebedf9ca326de36a",
-      "bytes": 3009359
+      "bytes": 3005135,
+      "sha256": "6bb5c85dd14c8ae7d3fb89b52f598e46d89326b6f0b0d660c96cd323ac1bca66"
     },
     "curb.pt": {
-      "sha256": "87c26111433f16736acbbed4b517279af029ec819d974cbdb2a61a2b782b79e4",
-      "bytes": 46117031
+      "bytes": 46111271,
+      "sha256": "c251f77cd0508a9c0a7756705c87be4ddbf8611ad84777b2886d1ba1dacdeb87"
     },
     "detector.pt": {
       "sha256": "a2dea6b358502d7259ac4049cd58a10d02114ff7f47b7fe9d944b20ade325ce6",
@@ -19,5 +19,17 @@
     }
   },
   "source_model_sha256": "db107c1f43bd57b76d34de4e4aed3bb3d9e3fca4cb5e13cbd209132446e8db1c",
-  "camera": "Single c2 camera, November 2026 experiment; depth scale is camera/domain specific."
+  "camera": "Single c2 camera, November 2026 experiment; depth scale is camera/domain specific.",
+  "training_update": {
+    "base_commit": "a855d73",
+    "method": "Three training views: clean, geometric/photometric, ground-shadow. Layer4 visual adaptation with frozen fusion heads, BN statistics and signal/relevance/depth branches; EMA 0.99.",
+    "items": 5815,
+    "Day2_GO_training_frames": 0,
+    "validation_scope": "Six Day2 clips excluded during recipe validation; included only in fixed-epoch all-data refit. Validation recipe results are not held-out results for the final fit.",
+    "deployment_stabilization": "50% compatible-parameter average with a855d73 for curb/white-line/crossing branches; signal color, relevance, depth_context and depth student retained exactly. One runtime model.",
+    "seed": 20261202,
+    "epochs": 5,
+    "schedule_epochs": 30,
+    "runtime_architecture_changed": false
+  }
 }

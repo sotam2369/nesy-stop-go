@@ -1,5 +1,7 @@
 # Current experiment model
 
+December 1 update: curb encoder adapted with ground-shadow augmentation and final all-data fitting. See [Day 2 results, training procedure and limitations](DAY2_ROBUSTNESS.md), which supersedes the earlier split description for the November 28/29 data. Signal/relevance/depth parameters are unchanged from a855d73. Person/vehicle/object path scores are diagnostic only and excluded from STOP/GO and latching.
+
 This is the November 2026 single-c2-camera checkpoint exported from the working experiment. Input is one BGR camera frame. Full, near and ground crops are from that same frame. Approximate camera shape in the experiments was 1440×930; changing lens, pose, field of view or domain can change concept calibration and depth scale.
 
 The object detector supplies 20 classes. ImageNet ResNet18 features, image-box geometry and transfer curb features feed the concept heads. A 44,196-parameter depth student was pretrained using automatically scale-aligned Depth Anything targets; the teacher is absent during runtime. Object-distance estimates are camera/domain dependent and saturated at the training target range. They are not calibrated closest-point sensor distances.

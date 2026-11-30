@@ -1,0 +1,184 @@
+{
+  "base_commit": "a855d73",
+  "data_items": 5815,
+  "Day2_GO_training_frames": 0,
+  "validation_scope": "Recipe development on six held-out clips; final refit includes these clips. Not blind-recording validation.",
+  "validation_recipe": [
+    {
+      "clip": "02-05m34s-05m36s.mp4",
+      "frames": 20,
+      "correct_STOP": 20,
+      "STOP_accuracy": 1.0,
+      "mean_stop": 0.9923351702313816,
+      "checkpoint": "combined_seed2 (held-out recipe model)",
+      "full_decode_passed": true
+    },
+    {
+      "clip": "09-22m05s-22m09s.mp4",
+      "frames": 40,
+      "correct_STOP": 30,
+      "STOP_accuracy": 0.75,
+      "mean_stop": 0.6170622908661951,
+      "checkpoint": "combined_seed2 (held-out recipe model)",
+      "full_decode_passed": true
+    },
+    {
+      "clip": "104953-01-02m02s-02m07s-white-line.mp4",
+      "frames": 50,
+      "correct_STOP": 47,
+      "STOP_accuracy": 0.94,
+      "mean_stop": 0.8904026448582156,
+      "checkpoint": "combined_seed2 (held-out recipe model)",
+      "full_decode_passed": true
+    },
+    {
+      "clip": "104953-02-02m21s-03m01s-traffic-light.mp4",
+      "frames": 400,
+      "correct_STOP": 364,
+      "STOP_accuracy": 0.91,
+      "mean_stop": 0.9033960922560701,
+      "checkpoint": "combined_seed2 (held-out recipe model)",
+      "full_decode_passed": true
+    },
+    {
+      "clip": "104953-05-07m37s-07m39s.mp4",
+      "frames": 20,
+      "correct_STOP": 18,
+      "STOP_accuracy": 0.9,
+      "mean_stop": 0.8962982058564911,
+      "checkpoint": "combined_seed2 (held-out recipe model)",
+      "full_decode_passed": true
+    },
+    {
+      "clip": "104953-07-09m13s-09m15s.mp4",
+      "frames": 20,
+      "correct_STOP": 17,
+      "STOP_accuracy": 0.85,
+      "mean_stop": 0.837612585533132,
+      "checkpoint": "combined_seed2 (held-out recipe model)",
+      "full_decode_passed": true
+    }
+  ],
+  "final_native_audit": {
+    "scope": "All STOP clips were used in final fitting. STOP results are training fit. GO labels are assumed outside annotated STOP intervals and margins; no Day2 GO frames used for training. All are development checks, not independent blind-recording validation.",
+    "results": {
+      "102202:GO": {
+        "n": 1332,
+        "correct": 1326,
+        "fraction": 0.9954954954954955
+      },
+      "102202:STOP": {
+        "n": 130,
+        "correct": 130,
+        "fraction": 1.0
+      },
+      "104953:GO": {
+        "n": 455,
+        "correct": 450,
+        "fraction": 0.989010989010989
+      },
+      "104953:STOP": {
+        "n": 126,
+        "correct": 123,
+        "fraction": 0.9761904761904762
+      }
+    },
+    "verify": true,
+    "signal_tiles": true,
+    "elapsed_s": 92.78956127166748,
+    "weights_sha256": {
+      "digit_reader.pt": "b61f97475613f97cf9996b0dfea4ce054ca7a86d640103ca29b7030e3f6ece06",
+      "plate_detector.pt": "ea03edbbe92b158ddd8320cba4bef8a49ea45266ab21c0db3eccecb03c082223",
+      "detector.pt": "a2dea6b358502d7259ac4049cd58a10d02114ff7f47b7fe9d944b20ade325ce6",
+      "curb.pt": "c251f77cd0508a9c0a7756705c87be4ddbf8611ad84777b2886d1ba1dacdeb87",
+      "concepts.pt": "6bb5c85dd14c8ae7d3fb89b52f598e46d89326b6f0b0d660c96cd323ac1bca66",
+      "resnet18.pt": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+    }
+  },
+  "frozen_concept_state_entries_exact": 59,
+  "fixed_photometric_stress": {
+    "selection_use": "Not used for training or checkpoint selection. Fixed photometric stress conditions, two held-out curb clips.",
+    "scores": {
+      "09-22m05s-22m09s.mp4:clean:baseline": {
+        "n": 40,
+        "STOP_fraction": 0.3,
+        "mean_stop": 0.405510823052909
+      },
+      "09-22m05s-22m09s.mp4:clean:combined_seed2": {
+        "n": 40,
+        "STOP_fraction": 0.75,
+        "mean_stop": 0.6170589083881449
+      },
+      "09-22m05s-22m09s.mp4:dark_gamma:baseline": {
+        "n": 40,
+        "STOP_fraction": 0.225,
+        "mean_stop": 0.37279174633798895
+      },
+      "09-22m05s-22m09s.mp4:dark_gamma:combined_seed2": {
+        "n": 40,
+        "STOP_fraction": 0.675,
+        "mean_stop": 0.5655700667476398
+      },
+      "09-22m05s-22m09s.mp4:light_gamma:baseline": {
+        "n": 40,
+        "STOP_fraction": 0.35,
+        "mean_stop": 0.4249106579630893
+      },
+      "09-22m05s-22m09s.mp4:light_gamma:combined_seed2": {
+        "n": 40,
+        "STOP_fraction": 0.7,
+        "mean_stop": 0.6059188554881031
+      },
+      "09-22m05s-22m09s.mp4:extra_ground_shadow:baseline": {
+        "n": 40,
+        "STOP_fraction": 0.0,
+        "mean_stop": 0.13584487764918582
+      },
+      "09-22m05s-22m09s.mp4:extra_ground_shadow:combined_seed2": {
+        "n": 40,
+        "STOP_fraction": 0.1,
+        "mean_stop": 0.3534728036334574
+      },
+      "104953-07-09m13s-09m15s.mp4:clean:baseline": {
+        "n": 20,
+        "STOP_fraction": 0.8,
+        "mean_stop": 0.8199326953113196
+      },
+      "104953-07-09m13s-09m15s.mp4:clean:combined_seed2": {
+        "n": 20,
+        "STOP_fraction": 0.85,
+        "mean_stop": 0.8376017233781934
+      },
+      "104953-07-09m13s-09m15s.mp4:dark_gamma:baseline": {
+        "n": 20,
+        "STOP_fraction": 0.85,
+        "mean_stop": 0.8599377403149857
+      },
+      "104953-07-09m13s-09m15s.mp4:dark_gamma:combined_seed2": {
+        "n": 20,
+        "STOP_fraction": 0.85,
+        "mean_stop": 0.8625471064606675
+      },
+      "104953-07-09m13s-09m15s.mp4:light_gamma:baseline": {
+        "n": 20,
+        "STOP_fraction": 0.8,
+        "mean_stop": 0.8023229986458121
+      },
+      "104953-07-09m13s-09m15s.mp4:light_gamma:combined_seed2": {
+        "n": 20,
+        "STOP_fraction": 0.8,
+        "mean_stop": 0.8262234985465293
+      },
+      "104953-07-09m13s-09m15s.mp4:extra_ground_shadow:baseline": {
+        "n": 20,
+        "STOP_fraction": 0.8,
+        "mean_stop": 0.7565301345168705
+      },
+      "104953-07-09m13s-09m15s.mp4:extra_ground_shadow:combined_seed2": {
+        "n": 20,
+        "STOP_fraction": 0.8,
+        "mean_stop": 0.8188877183064849
+      }
+    }
+  }
+}
