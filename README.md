@@ -2,7 +2,7 @@
 
 A single-camera video stream becomes detected objects, learned concepts, explicit temporal rules, and a `STOP`, `GO`, or `UNCERTAIN` output. No speed, odometry, recording ID, or future frame enters the neural model. Optional measured motion feedback is used only to acknowledge curb resumption in the controller.
 
-The portable perception model is the current experimental checkpoint, including its compact pretrained depth student. Depth Anything is not required at runtime. Full-frame and ground-crop features come from **one camera**, not two camera angles.
+The portable perception model is the current experimental checkpoint, including its compact pretrained depth student. A converted Depth Anything V2 Small encoder supplies spatial curb features; its depth decoder and original source package are not required at runtime. Full-frame and ground-crop features come from **one camera**, not two camera angles.
 
 ![Annotated runtime sample](assets/demo.jpg)
 
@@ -145,3 +145,5 @@ nesy-stop-go --source 0 --weights weights --motion-feedback-file /tmp/robot-moti
 File format: `{"timestamp_s": 12345.6, "robot_moving": true}`. The timestamp must use the same local monotonic clock as capture, ideally obtained from `time.monotonic()` on receipt of a fresh measured-motion sample. Write via a temporary file and atomic rename. Stale, future, malformed or unknown feedback cannot clear a latch. In the Python API, pass these as `robot_moving` and `motion_timestamp_s` in the evidence dictionary.
 
 Latest checkpoint: [spatial curb results and training details](docs/SPATIAL_CURB.md).
+
+[Controlled comparison of YOLO inputs to the curb concept](docs/CURB_YOLO_ABLATION.md); the deployed model remains unchanged.

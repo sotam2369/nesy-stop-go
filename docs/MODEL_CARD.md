@@ -1,5 +1,7 @@
 # Current experiment model
 
+The subsequent [YOLO-input ablation](CURB_YOLO_ABLATION.md) did not justify replacing the spatial-only default. Optional study heads are included under `experiments/curb_yolo/checkpoints/`.
+
 Current version 0.1.3 uses [spatial curb learning](SPATIAL_CURB.md): a frozen Depth Anything V2 Small encoder plus a learned spatial head supplies `at_curb`. It replaces the older fused curb prediction. Six Day 2 STOP clips remain excluded; 541 separated GO examples were added. The exported model was validated directly, without an all-data refit. The notes below describe earlier components and development history; the spatial report defines the current Day 2 split and runtime cost.
 
 December 1 update: curb encoder adapted with ground-shadow augmentation and final all-data fitting. See [Day 2 results, training procedure and limitations](DAY2_ROBUSTNESS.md), which supersedes the earlier split description for the November 28/29 data. Signal/relevance/depth parameters are unchanged from a855d73. Person/vehicle/object path scores are diagnostic only and excluded from STOP/GO and latching.
