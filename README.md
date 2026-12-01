@@ -146,4 +146,6 @@ File format: `{"timestamp_s": 12345.6, "robot_moving": true}`. The timestamp mus
 
 Latest checkpoint: [spatial curb results and training details](docs/SPATIAL_CURB.md).
 
+[VIDVIP detector retraining audit](docs/VIDVIP_RETRAIN.md): improved dataset metrics, but the candidate was rejected for robot-camera person-detection regression.
+
 [Controlled comparison of YOLO inputs to the curb concept](docs/CURB_YOLO_ABLATION.md); the deployed model remains unchanged.
