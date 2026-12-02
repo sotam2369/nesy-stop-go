@@ -149,3 +149,5 @@ Latest checkpoint: [spatial curb results and training details](docs/SPATIAL_CURB
 [VIDVIP detector retraining audit](docs/VIDVIP_RETRAIN.md): improved dataset metrics, but the candidate was rejected for robot-camera person-detection regression.
 
 [Controlled comparison of YOLO inputs to the curb concept](docs/CURB_YOLO_ABLATION.md); the deployed model remains unchanged.
+
+[STOP/GO confidence refinement and continuous-controller audit](docs/ACTION_REFINEMENT.md): small confidence gains, no demonstrated robustness gain; deployed weights unchanged.

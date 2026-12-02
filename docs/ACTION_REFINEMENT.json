@@ -1,0 +1,3591 @@
+{
+  "date": "2026-12-02",
+  "deployment": "Unchanged. Confidence gain is small and robustness accuracy did not improve.",
+  "scope": "Repeated development clips and disjoint time blocks, not held-out complete recordings. No newly unseen recording audit performed.",
+  "training": {
+    "dino_balanced": {
+      "config": {
+        "name": "dino_balanced",
+        "epochs": 10,
+        "lr": 0.0004,
+        "seed": 20261203,
+        "old_weight": 0.3,
+        "go_weight": 0.5,
+        "init": "combined_seed2",
+        "no_day2_go": false,
+        "standalone": true,
+        "dino": true,
+        "safe_go": true,
+        "teacher": null,
+        "student_init": null,
+        "kd_weight": 1.0,
+        "schedule_epochs": 50,
+        "minimum_go": 0.985
+      },
+      "selected": {
+        "groups": {
+          "02-05m34s-05m36s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9952926635742188,
+            "minimum_stop": 0.9935842752456665
+          },
+          "09-22m05s-22m09s": {
+            "n": 40,
+            "correct": 40,
+            "accuracy": 1.0,
+            "mean_stop": 0.7985808849334717,
+            "minimum_stop": 0.5213890075683594
+          },
+          "102202": {
+            "n": 759,
+            "correct": 753,
+            "accuracy": 0.9920948616600791,
+            "mean_stop": 0.0971876010298729,
+            "minimum_stop": 0.023859679698944092
+          },
+          "104953": {
+            "n": 277,
+            "correct": 276,
+            "accuracy": 0.9963898916967509,
+            "mean_stop": 0.07876727730035782,
+            "minimum_stop": 0.01270592212677002
+          },
+          "104953-01-02m02s-02m07s-white-line": {
+            "n": 50,
+            "correct": 47,
+            "accuracy": 0.94,
+            "mean_stop": 0.891244649887085,
+            "minimum_stop": 0.1855354905128479
+          },
+          "104953-02-02m21s-03m01s-traffic-light": {
+            "n": 400,
+            "correct": 365,
+            "accuracy": 0.9125,
+            "mean_stop": 0.9048921465873718,
+            "minimum_stop": 0.04931926727294922
+          },
+          "104953-05-07m37s-07m39s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9699389338493347,
+            "minimum_stop": 0.5233095288276672
+          },
+          "104953-07-09m13s-09m15s": {
+            "n": 20,
+            "correct": 19,
+            "accuracy": 0.95,
+            "mean_stop": 0.8798708915710449,
+            "minimum_stop": 0.4042770266532898
+          }
+        },
+        "score": 1.1595257571001176,
+        "epoch": 10,
+        "loss": 7.971518207341433,
+        "elapsed_s": 21.805370330810547
+      },
+      "GO_training_samples": 541,
+      "original_training_samples": 5345,
+      "GO_eval_overlap": 0,
+      "history": [
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.5026103258132935,
+              "minimum_stop": 0.5016425848007202
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 38,
+              "accuracy": 0.95,
+              "mean_stop": 0.5136839151382446,
+              "minimum_stop": 0.4571143388748169
+            },
+            "102202": {
+              "n": 759,
+              "correct": 30,
+              "accuracy": 0.039525691699604744,
+              "mean_stop": 0.4994659721851349,
+              "minimum_stop": 0.14323276281356812
+            },
+            "104953": {
+              "n": 277,
+              "correct": 24,
+              "accuracy": 0.08664259927797834,
+              "mean_stop": 0.4853194057941437,
+              "minimum_stop": 0.014205574989318848
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 50,
+              "accuracy": 1.0,
+              "mean_stop": 0.9447113275527954,
+              "minimum_stop": 0.5789258480072021
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 342,
+              "accuracy": 0.855,
+              "mean_stop": 0.5971749424934387,
+              "minimum_stop": 0.041262924671173096
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.5030542016029358,
+              "minimum_stop": 0.5017921924591064
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.5041230916976929,
+              "minimum_stop": 0.5030805468559265
+            }
+          },
+          "score": -17.770355324553016,
+          "epoch": 0,
+          "loss": null,
+          "elapsed_s": 11.054076910018921
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9859369397163391,
+              "minimum_stop": 0.9855831265449524
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.9146124124526978,
+              "minimum_stop": 0.6734747290611267
+            },
+            "102202": {
+              "n": 759,
+              "correct": 733,
+              "accuracy": 0.9657444005270093,
+              "mean_stop": 0.11358031630516052,
+              "minimum_stop": 0.01621425151824951
+            },
+            "104953": {
+              "n": 277,
+              "correct": 261,
+              "accuracy": 0.9422382671480144,
+              "mean_stop": 0.11795423924922943,
+              "minimum_stop": 0.018192648887634277
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8939293622970581,
+              "minimum_stop": 0.1965181827545166
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 364,
+              "accuracy": 0.91,
+              "mean_stop": 0.8991454839706421,
+              "minimum_stop": 0.0492132306098938
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9728485345840454,
+              "minimum_stop": 0.8630457520484924
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9206037521362305,
+              "minimum_stop": 0.6589535474777222
+            }
+          },
+          "score": 0.31130525629866335,
+          "epoch": 1,
+          "loss": 50.71150518208742,
+          "elapsed_s": 12.530570268630981
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9903627634048462,
+              "minimum_stop": 0.9892931580543518
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.9549869298934937,
+              "minimum_stop": 0.8473532199859619
+            },
+            "102202": {
+              "n": 759,
+              "correct": 721,
+              "accuracy": 0.9499341238471674,
+              "mean_stop": 0.1476990282535553,
+              "minimum_stop": 0.01454615592956543
+            },
+            "104953": {
+              "n": 277,
+              "correct": 256,
+              "accuracy": 0.924187725631769,
+              "mean_stop": 0.14190976321697235,
+              "minimum_stop": 0.018940746784210205
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8923497796058655,
+              "minimum_stop": 0.18465960025787354
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9020227789878845,
+              "minimum_stop": 0.04926031827926636
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9863393902778625,
+              "minimum_stop": 0.9506728649139404
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9597582817077637,
+              "minimum_stop": 0.8800501823425293
+            }
+          },
+          "score": -0.048958211450558675,
+          "epoch": 2,
+          "loss": 12.663154859095812,
+          "elapsed_s": 13.544040441513062
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9898700714111328,
+              "minimum_stop": 0.9860105514526367
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8378584980964661,
+              "minimum_stop": 0.5706526041030884
+            },
+            "102202": {
+              "n": 759,
+              "correct": 747,
+              "accuracy": 0.9841897233201581,
+              "mean_stop": 0.0796777680516243,
+              "minimum_stop": 0.010622560977935791
+            },
+            "104953": {
+              "n": 277,
+              "correct": 271,
+              "accuracy": 0.9783393501805054,
+              "mean_stop": 0.07660136371850967,
+              "minimum_stop": 0.016684651374816895
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8914214968681335,
+              "minimum_stop": 0.17742139101028442
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9021153450012207,
+              "minimum_stop": 0.0492476224899292
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.969582200050354,
+              "minimum_stop": 0.6788573861122131
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9245959520339966,
+              "minimum_stop": 0.660571813583374
+            }
+          },
+          "score": 1.0345163156442791,
+          "epoch": 3,
+          "loss": 11.426149263978004,
+          "elapsed_s": 14.574360132217407
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9915574193000793,
+              "minimum_stop": 0.9883520007133484
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8933065533638,
+              "minimum_stop": 0.7444093227386475
+            },
+            "102202": {
+              "n": 759,
+              "correct": 745,
+              "accuracy": 0.9815546772068511,
+              "mean_stop": 0.11215583980083466,
+              "minimum_stop": 0.01795375347137451
+            },
+            "104953": {
+              "n": 277,
+              "correct": 267,
+              "accuracy": 0.9638989169675091,
+              "mean_stop": 0.10667131841182709,
+              "minimum_stop": 0.018288254737854004
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8919227719306946,
+              "minimum_stop": 0.18725639581680298
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9031282067298889,
+              "minimum_stop": 0.04928457736968994
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9789506196975708,
+              "minimum_stop": 0.7579888701438904
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9211369752883911,
+              "minimum_stop": 0.6883732080459595
+            }
+          },
+          "score": 0.7456222739877201,
+          "epoch": 4,
+          "loss": 9.799656804651022,
+          "elapsed_s": 15.58691668510437
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9941281080245972,
+              "minimum_stop": 0.9926248788833618
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.9198719263076782,
+              "minimum_stop": 0.7826045155525208
+            },
+            "102202": {
+              "n": 759,
+              "correct": 744,
+              "accuracy": 0.9802371541501976,
+              "mean_stop": 0.09910030663013458,
+              "minimum_stop": 0.018262863159179688
+            },
+            "104953": {
+              "n": 277,
+              "correct": 271,
+              "accuracy": 0.9783393501805054,
+              "mean_stop": 0.09263869374990463,
+              "minimum_stop": 0.017546415328979492
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8916298151016235,
+              "minimum_stop": 0.1857401728630066
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9042420983314514,
+              "minimum_stop": 0.049306631088256836
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9890795946121216,
+              "minimum_stop": 0.8978525400161743
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.8977038264274597,
+              "minimum_stop": 0.5210201144218445
+            }
+          },
+          "score": 1.0344965527984293,
+          "epoch": 5,
+          "loss": 9.476992055773735,
+          "elapsed_s": 16.586785316467285
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.985725998878479,
+              "minimum_stop": 0.9715486764907837
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 11,
+              "accuracy": 0.275,
+              "mean_stop": 0.37129613757133484,
+              "minimum_stop": 0.0926058292388916
+            },
+            "102202": {
+              "n": 759,
+              "correct": 759,
+              "accuracy": 1.0,
+              "mean_stop": 0.05169347673654556,
+              "minimum_stop": 0.01427394151687622
+            },
+            "104953": {
+              "n": 277,
+              "correct": 277,
+              "accuracy": 1.0,
+              "mean_stop": 0.0446305051445961,
+              "minimum_stop": 0.009782135486602783
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8909135460853577,
+              "minimum_stop": 0.17575603723526
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 363,
+              "accuracy": 0.9075,
+              "mean_stop": 0.8830525279045105,
+              "minimum_stop": 0.046968042850494385
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 16,
+              "accuracy": 0.8,
+              "mean_stop": 0.8281283378601074,
+              "minimum_stop": 0.062223732471466064
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 12,
+              "accuracy": 0.6,
+              "mean_stop": 0.5845991969108582,
+              "minimum_stop": 0.1277422308921814
+            }
+          },
+          "score": 0.8187499999999999,
+          "epoch": 6,
+          "loss": 9.0444017611444,
+          "elapsed_s": 17.63782835006714
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9958058595657349,
+              "minimum_stop": 0.9952969551086426
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.932137668132782,
+              "minimum_stop": 0.8138375282287598
+            },
+            "102202": {
+              "n": 759,
+              "correct": 734,
+              "accuracy": 0.9670619235836627,
+              "mean_stop": 0.128570556640625,
+              "minimum_stop": 0.020554840564727783
+            },
+            "104953": {
+              "n": 277,
+              "correct": 265,
+              "accuracy": 0.9566787003610109,
+              "mean_stop": 0.11871819943189621,
+              "minimum_stop": 0.018523991107940674
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8919402360916138,
+              "minimum_stop": 0.18985509872436523
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9053352475166321,
+              "minimum_stop": 0.04932665824890137
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.99568110704422,
+              "minimum_stop": 0.9909502863883972
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9532880783081055,
+              "minimum_stop": 0.7313499450683594
+            }
+          },
+          "score": 0.601109377006608,
+          "epoch": 7,
+          "loss": 8.68725572526455,
+          "elapsed_s": 18.674265146255493
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9947922825813293,
+              "minimum_stop": 0.9926131963729858
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8510087728500366,
+              "minimum_stop": 0.5453453063964844
+            },
+            "102202": {
+              "n": 759,
+              "correct": 751,
+              "accuracy": 0.9894598155467721,
+              "mean_stop": 0.09562729299068451,
+              "minimum_stop": 0.022647559642791748
+            },
+            "104953": {
+              "n": 277,
+              "correct": 272,
+              "accuracy": 0.9819494584837545,
+              "mean_stop": 0.08189757168292999,
+              "minimum_stop": 0.013395428657531738
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8911920189857483,
+              "minimum_stop": 0.18371576070785522
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.905103325843811,
+              "minimum_stop": 0.04932302236557007
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9918872117996216,
+              "minimum_stop": 0.9262482523918152
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8796902894973755,
+              "minimum_stop": 0.40583062171936035
+            }
+          },
+          "score": 1.0984295493785758,
+          "epoch": 8,
+          "loss": 8.271765660494566,
+          "elapsed_s": 19.709422826766968
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9955452084541321,
+              "minimum_stop": 0.9942207336425781
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.9326229095458984,
+              "minimum_stop": 0.835026741027832
+            },
+            "102202": {
+              "n": 759,
+              "correct": 742,
+              "accuracy": 0.9776021080368906,
+              "mean_stop": 0.12000830471515656,
+              "minimum_stop": 0.025583624839782715
+            },
+            "104953": {
+              "n": 277,
+              "correct": 269,
+              "accuracy": 0.9711191335740073,
+              "mean_stop": 0.10209505259990692,
+              "minimum_stop": 0.01713770627975464
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8912465572357178,
+              "minimum_stop": 0.1845850944519043
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9054663181304932,
+              "minimum_stop": 0.04932963848114014
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9955645799636841,
+              "minimum_stop": 0.9840714931488037
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9528395533561707,
+              "minimum_stop": 0.726022481918335
+            }
+          },
+          "score": 0.8900429443548665,
+          "epoch": 9,
+          "loss": 8.10904799029231,
+          "elapsed_s": 20.736698865890503
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9952926635742188,
+              "minimum_stop": 0.9935842752456665
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.7985808849334717,
+              "minimum_stop": 0.5213890075683594
+            },
+            "102202": {
+              "n": 759,
+              "correct": 753,
+              "accuracy": 0.9920948616600791,
+              "mean_stop": 0.0971876010298729,
+              "minimum_stop": 0.023859679698944092
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.07876727730035782,
+              "minimum_stop": 0.01270592212677002
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.891244649887085,
+              "minimum_stop": 0.1855354905128479
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9048921465873718,
+              "minimum_stop": 0.04931926727294922
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9699389338493347,
+              "minimum_stop": 0.5233095288276672
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8798708915710449,
+              "minimum_stop": 0.4042770266532898
+            }
+          },
+          "score": 1.1595257571001176,
+          "epoch": 10,
+          "loss": 7.971518207341433,
+          "elapsed_s": 21.805370330810547
+        }
+      ]
+    },
+    "action_margin_s1": {
+      "config": {
+        "action_margin_weight": 0.15,
+        "name": "action_margin_s1",
+        "epochs": 8,
+        "lr": 8e-05,
+        "seed": 20261203,
+        "old_weight": 0.3,
+        "go_weight": 0.5,
+        "init": "combined_seed2",
+        "no_day2_go": false,
+        "standalone": true,
+        "dino": true,
+        "safe_go": true,
+        "teacher": null,
+        "student_init": "dino_balanced",
+        "kd_weight": 1.0,
+        "schedule_epochs": 30,
+        "minimum_go": 0.985
+      },
+      "selected": {
+        "groups": {
+          "02-05m34s-05m36s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9960119128227234,
+            "minimum_stop": 0.9948374032974243
+          },
+          "09-22m05s-22m09s": {
+            "n": 40,
+            "correct": 40,
+            "accuracy": 1.0,
+            "mean_stop": 0.8534115552902222,
+            "minimum_stop": 0.5881051421165466
+          },
+          "102202": {
+            "n": 759,
+            "correct": 751,
+            "accuracy": 0.9894598155467721,
+            "mean_stop": 0.08901698887348175,
+            "minimum_stop": 0.021713078022003174
+          },
+          "104953": {
+            "n": 277,
+            "correct": 275,
+            "accuracy": 0.9927797833935018,
+            "mean_stop": 0.07371070235967636,
+            "minimum_stop": 0.012868285179138184
+          },
+          "104953-01-02m02s-02m07s-white-line": {
+            "n": 50,
+            "correct": 47,
+            "accuracy": 0.94,
+            "mean_stop": 0.8915559649467468,
+            "minimum_stop": 0.1863674521446228
+          },
+          "104953-02-02m21s-03m01s-traffic-light": {
+            "n": 400,
+            "correct": 365,
+            "accuracy": 0.9125,
+            "mean_stop": 0.9055691361427307,
+            "minimum_stop": 0.049330174922943115
+          },
+          "104953-05-07m37s-07m39s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9882467985153198,
+            "minimum_stop": 0.8487682938575745
+          },
+          "104953-07-09m13s-09m15s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9274786710739136,
+            "minimum_stop": 0.5463821887969971
+          }
+        },
+        "score": 1.167827864661368,
+        "epoch": 1,
+        "loss": 8.096492111682892,
+        "elapsed_s": 13.046327352523804
+      },
+      "GO_training_samples": 541,
+      "original_training_samples": 5345,
+      "GO_eval_overlap": 0,
+      "history": [
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9952926635742188,
+              "minimum_stop": 0.9935842752456665
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.7985808849334717,
+              "minimum_stop": 0.5213890075683594
+            },
+            "102202": {
+              "n": 759,
+              "correct": 753,
+              "accuracy": 0.9920948616600791,
+              "mean_stop": 0.0971876010298729,
+              "minimum_stop": 0.023859679698944092
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.07876727730035782,
+              "minimum_stop": 0.01270592212677002
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.891244649887085,
+              "minimum_stop": 0.1855354905128479
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9048921465873718,
+              "minimum_stop": 0.04931926727294922
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9699389338493347,
+              "minimum_stop": 0.5233095288276672
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8798708915710449,
+              "minimum_stop": 0.4042770266532898
+            }
+          },
+          "score": 1.1595257571001176,
+          "epoch": 0,
+          "loss": null,
+          "elapsed_s": 11.321167945861816
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9960119128227234,
+              "minimum_stop": 0.9948374032974243
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8534115552902222,
+              "minimum_stop": 0.5881051421165466
+            },
+            "102202": {
+              "n": 759,
+              "correct": 751,
+              "accuracy": 0.9894598155467721,
+              "mean_stop": 0.08901698887348175,
+              "minimum_stop": 0.021713078022003174
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "accuracy": 0.9927797833935018,
+              "mean_stop": 0.07371070235967636,
+              "minimum_stop": 0.012868285179138184
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8915559649467468,
+              "minimum_stop": 0.1863674521446228
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9055691361427307,
+              "minimum_stop": 0.049330174922943115
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9882467985153198,
+              "minimum_stop": 0.8487682938575745
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9274786710739136,
+              "minimum_stop": 0.5463821887969971
+            }
+          },
+          "score": 1.167827864661368,
+          "epoch": 1,
+          "loss": 8.096492111682892,
+          "elapsed_s": 13.046327352523804
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9963952898979187,
+              "minimum_stop": 0.9956222176551819
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.883449375629425,
+              "minimum_stop": 0.6496148109436035
+            },
+            "102202": {
+              "n": 759,
+              "correct": 746,
+              "accuracy": 0.9828722002635046,
+              "mean_stop": 0.09050793945789337,
+              "minimum_stop": 0.020899295806884766
+            },
+            "104953": {
+              "n": 277,
+              "correct": 272,
+              "accuracy": 0.9819494584837545,
+              "mean_stop": 0.0782778337597847,
+              "minimum_stop": 0.013669013977050781
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8914051651954651,
+              "minimum_stop": 0.18480682373046875
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.90570467710495,
+              "minimum_stop": 0.04933291673660278
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.99437016248703,
+              "minimum_stop": 0.9565436244010925
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9496508836746216,
+              "minimum_stop": 0.7040479183197021
+            }
+          },
+          "score": 1.1067299446354928,
+          "epoch": 2,
+          "loss": 7.968329533934593,
+          "elapsed_s": 14.268966674804688
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9962547421455383,
+              "minimum_stop": 0.995303750038147
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.8175162076950073,
+              "minimum_stop": 0.4206814169883728
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.08026787638664246,
+              "minimum_stop": 0.01979309320449829
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "accuracy": 0.9927797833935018,
+              "mean_stop": 0.06643639504909515,
+              "minimum_stop": 0.011808574199676514
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8910963535308838,
+              "minimum_stop": 0.18207985162734985
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.905718982219696,
+              "minimum_stop": 0.04933291673660278
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9896527528762817,
+              "minimum_stop": 0.8702201843261719
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9162289500236511,
+              "minimum_stop": 0.43997931480407715
+            }
+          },
+          "score": 1.147001118943318,
+          "epoch": 3,
+          "loss": 7.898528382182121,
+          "elapsed_s": 15.515923738479614
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9964133501052856,
+              "minimum_stop": 0.9954986572265625
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8442609906196594,
+              "minimum_stop": 0.5678200125694275
+            },
+            "102202": {
+              "n": 759,
+              "correct": 751,
+              "accuracy": 0.9894598155467721,
+              "mean_stop": 0.08161275088787079,
+              "minimum_stop": 0.020709872245788574
+            },
+            "104953": {
+              "n": 277,
+              "correct": 273,
+              "accuracy": 0.9855595667870036,
+              "mean_stop": 0.0690753236413002,
+              "minimum_stop": 0.01337367296218872
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8908481001853943,
+              "minimum_stop": 0.17886430025100708
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9057522416114807,
+              "minimum_stop": 0.04933357238769531
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9896998405456543,
+              "minimum_stop": 0.8678735494613647
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9342561960220337,
+              "minimum_stop": 0.5912210941314697
+            }
+          },
+          "score": 1.1677917635783355,
+          "epoch": 4,
+          "loss": 7.865645729005337,
+          "elapsed_s": 16.711499452590942
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9967950582504272,
+              "minimum_stop": 0.9963587522506714
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.8053953051567078,
+              "minimum_stop": 0.4033917784690857
+            },
+            "102202": {
+              "n": 759,
+              "correct": 749,
+              "accuracy": 0.9868247694334651,
+              "mean_stop": 0.08086047321557999,
+              "minimum_stop": 0.01983720064163208
+            },
+            "104953": {
+              "n": 277,
+              "correct": 274,
+              "accuracy": 0.9891696750902527,
+              "mean_stop": 0.06711620092391968,
+              "minimum_stop": 0.012196481227874756
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8910248279571533,
+              "minimum_stop": 0.18087565898895264
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9058699607849121,
+              "minimum_stop": 0.04933518171310425
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9908381700515747,
+              "minimum_stop": 0.8876810669898987
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9274503588676453,
+              "minimum_stop": 0.5088751316070557
+            }
+          },
+          "score": 1.1552966388892854,
+          "epoch": 5,
+          "loss": 7.848683312535286,
+          "elapsed_s": 17.8929340839386
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9964930415153503,
+              "minimum_stop": 0.995560884475708
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 36,
+              "accuracy": 0.9,
+              "mean_stop": 0.7656780481338501,
+              "minimum_stop": 0.3266192674636841
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.07198183983564377,
+              "minimum_stop": 0.019166767597198486
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.05855754390358925,
+              "minimum_stop": 0.010844826698303223
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8906459808349609,
+              "minimum_stop": 0.17613542079925537
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9057069420814514,
+              "minimum_stop": 0.04933422803878784
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9850716590881348,
+              "minimum_stop": 0.7837443351745605
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8852109909057617,
+              "minimum_stop": 0.3673720955848694
+            }
+          },
+          "score": 1.1403525028181676,
+          "epoch": 6,
+          "loss": 7.774832110852003,
+          "elapsed_s": 19.084717988967896
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9967645406723022,
+              "minimum_stop": 0.9962211847305298
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 35,
+              "accuracy": 0.875,
+              "mean_stop": 0.7335270643234253,
+              "minimum_stop": 0.31624388694763184
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.0789051353931427,
+              "minimum_stop": 0.020518064498901367
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.06203371286392212,
+              "minimum_stop": 0.010871291160583496
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8912501335144043,
+              "minimum_stop": 0.1826000213623047
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9057258367538452,
+              "minimum_stop": 0.04933440685272217
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9783188700675964,
+              "minimum_stop": 0.6582967042922974
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.900964081287384,
+              "minimum_stop": 0.39963704347610474
+            }
+          },
+          "score": 1.131185836151501,
+          "epoch": 7,
+          "loss": 7.7304425202310085,
+          "elapsed_s": 20.276203632354736
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.996874988079071,
+              "minimum_stop": 0.996384859085083
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 38,
+              "accuracy": 0.95,
+              "mean_stop": 0.845201313495636,
+              "minimum_stop": 0.4827374219894409
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.08369564265012741,
+              "minimum_stop": 0.02126067876815796
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "accuracy": 0.9927797833935018,
+              "mean_stop": 0.06951360404491425,
+              "minimum_stop": 0.011815071105957031
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8908204436302185,
+              "minimum_stop": 0.1790555715560913
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9059460163116455,
+              "minimum_stop": 0.04933661222457886
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9928776025772095,
+              "minimum_stop": 0.9213318228721619
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9246073961257935,
+              "minimum_stop": 0.48273569345474243
+            }
+          },
+          "score": 1.1511677856099847,
+          "epoch": 8,
+          "loss": 7.685867819935083,
+          "elapsed_s": 21.46744704246521
+        }
+      ]
+    },
+    "action_control_s1": {
+      "config": {
+        "action_margin_weight": 0.0,
+        "name": "action_control_s1",
+        "epochs": 8,
+        "lr": 8e-05,
+        "seed": 20261203,
+        "old_weight": 0.3,
+        "go_weight": 0.5,
+        "init": "combined_seed2",
+        "no_day2_go": false,
+        "standalone": true,
+        "dino": true,
+        "safe_go": true,
+        "teacher": null,
+        "student_init": "dino_balanced",
+        "kd_weight": 1.0,
+        "schedule_epochs": 30,
+        "minimum_go": 0.985
+      },
+      "selected": {
+        "groups": {
+          "02-05m34s-05m36s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9959245920181274,
+            "minimum_stop": 0.9946814775466919
+          },
+          "09-22m05s-22m09s": {
+            "n": 40,
+            "correct": 40,
+            "accuracy": 1.0,
+            "mean_stop": 0.8461486101150513,
+            "minimum_stop": 0.585246205329895
+          },
+          "102202": {
+            "n": 759,
+            "correct": 751,
+            "accuracy": 0.9894598155467721,
+            "mean_stop": 0.10025276988744736,
+            "minimum_stop": 0.02444356679916382
+          },
+          "104953": {
+            "n": 277,
+            "correct": 273,
+            "accuracy": 0.9855595667870036,
+            "mean_stop": 0.08067916333675385,
+            "minimum_stop": 0.013140439987182617
+          },
+          "104953-01-02m02s-02m07s-white-line": {
+            "n": 50,
+            "correct": 47,
+            "accuracy": 0.94,
+            "mean_stop": 0.8916537761688232,
+            "minimum_stop": 0.1882627010345459
+          },
+          "104953-02-02m21s-03m01s-traffic-light": {
+            "n": 400,
+            "correct": 365,
+            "accuracy": 0.9125,
+            "mean_stop": 0.9055747985839844,
+            "minimum_stop": 0.04933011531829834
+          },
+          "104953-05-07m37s-07m39s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9888839721679688,
+            "minimum_stop": 0.860442578792572
+          },
+          "104953-07-09m13s-09m15s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9216200113296509,
+            "minimum_stop": 0.5364782214164734
+          }
+        },
+        "score": 1.1677917635783355,
+        "epoch": 1,
+        "loss": 7.777016632258892,
+        "elapsed_s": 13.303660154342651
+      },
+      "GO_training_samples": 541,
+      "original_training_samples": 5345,
+      "GO_eval_overlap": 0,
+      "history": [
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9952926635742188,
+              "minimum_stop": 0.9935842752456665
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.7985808849334717,
+              "minimum_stop": 0.5213890075683594
+            },
+            "102202": {
+              "n": 759,
+              "correct": 753,
+              "accuracy": 0.9920948616600791,
+              "mean_stop": 0.0971876010298729,
+              "minimum_stop": 0.023859679698944092
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.07876727730035782,
+              "minimum_stop": 0.01270592212677002
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.891244649887085,
+              "minimum_stop": 0.1855354905128479
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9048921465873718,
+              "minimum_stop": 0.04931926727294922
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9699389338493347,
+              "minimum_stop": 0.5233095288276672
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8798708915710449,
+              "minimum_stop": 0.40427708625793457
+            }
+          },
+          "score": 1.1595257571001176,
+          "epoch": 0,
+          "loss": null,
+          "elapsed_s": 11.56922459602356
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9959245920181274,
+              "minimum_stop": 0.9946814775466919
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8461486101150513,
+              "minimum_stop": 0.585246205329895
+            },
+            "102202": {
+              "n": 759,
+              "correct": 751,
+              "accuracy": 0.9894598155467721,
+              "mean_stop": 0.10025276988744736,
+              "minimum_stop": 0.02444356679916382
+            },
+            "104953": {
+              "n": 277,
+              "correct": 273,
+              "accuracy": 0.9855595667870036,
+              "mean_stop": 0.08067916333675385,
+              "minimum_stop": 0.013140439987182617
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8916537761688232,
+              "minimum_stop": 0.1882627010345459
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9055747985839844,
+              "minimum_stop": 0.04933011531829834
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9888839721679688,
+              "minimum_stop": 0.860442578792572
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9216200113296509,
+              "minimum_stop": 0.5364782214164734
+            }
+          },
+          "score": 1.1677917635783355,
+          "epoch": 1,
+          "loss": 7.777016632258892,
+          "elapsed_s": 13.303660154342651
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9963589906692505,
+              "minimum_stop": 0.995539665222168
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8729392886161804,
+              "minimum_stop": 0.6286823749542236
+            },
+            "102202": {
+              "n": 759,
+              "correct": 746,
+              "accuracy": 0.9828722002635046,
+              "mean_stop": 0.1043071299791336,
+              "minimum_stop": 0.02378082275390625
+            },
+            "104953": {
+              "n": 277,
+              "correct": 272,
+              "accuracy": 0.9819494584837545,
+              "mean_stop": 0.0868583619594574,
+              "minimum_stop": 0.014073729515075684
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8914281725883484,
+              "minimum_stop": 0.18615275621414185
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.905731201171875,
+              "minimum_stop": 0.049333155155181885
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9948282241821289,
+              "minimum_stop": 0.9647786617279053
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9437217712402344,
+              "minimum_stop": 0.6848850250244141
+            }
+          },
+          "score": 1.1067299446354928,
+          "epoch": 2,
+          "loss": 7.682875543832779,
+          "elapsed_s": 14.52911376953125
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9961069822311401,
+              "minimum_stop": 0.9950136542320251
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.8104457855224609,
+              "minimum_stop": 0.44043928384780884
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.09259484708309174,
+              "minimum_stop": 0.022600293159484863
+            },
+            "104953": {
+              "n": 277,
+              "correct": 274,
+              "accuracy": 0.9891696750902527,
+              "mean_stop": 0.07415971159934998,
+              "minimum_stop": 0.012323975563049316
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8911860585212708,
+              "minimum_stop": 0.18422412872314453
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9057151675224304,
+              "minimum_stop": 0.04933273792266846
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9909820556640625,
+              "minimum_stop": 0.8959710597991943
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9098359942436218,
+              "minimum_stop": 0.4482232332229614
+            }
+          },
+          "score": 1.1469830684018019,
+          "epoch": 3,
+          "loss": 7.629073288291693,
+          "elapsed_s": 15.750126838684082
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9963908195495605,
+              "minimum_stop": 0.9954290390014648
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8324586153030396,
+              "minimum_stop": 0.5553550720214844
+            },
+            "102202": {
+              "n": 759,
+              "correct": 750,
+              "accuracy": 0.9881422924901185,
+              "mean_stop": 0.09255613386631012,
+              "minimum_stop": 0.02217257022857666
+            },
+            "104953": {
+              "n": 277,
+              "correct": 273,
+              "accuracy": 0.9855595667870036,
+              "mean_stop": 0.07580340653657913,
+              "minimum_stop": 0.013423919677734375
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8905979990959167,
+              "minimum_stop": 0.1760120987892151
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.905749499797821,
+              "minimum_stop": 0.04933375120162964
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.991468608379364,
+              "minimum_stop": 0.9023067951202393
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.930756688117981,
+              "minimum_stop": 0.5955067873001099
+            }
+          },
+          "score": 1.1677851759630524,
+          "epoch": 4,
+          "loss": 7.586713474243879,
+          "elapsed_s": 16.916992902755737
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9968314170837402,
+              "minimum_stop": 0.9964310526847839
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.811704158782959,
+              "minimum_stop": 0.43297725915908813
+            },
+            "102202": {
+              "n": 759,
+              "correct": 745,
+              "accuracy": 0.9815546772068511,
+              "mean_stop": 0.09061682969331741,
+              "minimum_stop": 0.02140575647354126
+            },
+            "104953": {
+              "n": 277,
+              "correct": 272,
+              "accuracy": 0.9819494584837545,
+              "mean_stop": 0.07372491806745529,
+              "minimum_stop": 0.012779414653778076
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8909438252449036,
+              "minimum_stop": 0.18062418699264526
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9058923125267029,
+              "minimum_stop": 0.049335479736328125
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9934552907943726,
+              "minimum_stop": 0.9362516403198242
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9295759201049805,
+              "minimum_stop": 0.5407004356384277
+            }
+          },
+          "score": 1.0863277314821416,
+          "epoch": 5,
+          "loss": 7.5657905004918575,
+          "elapsed_s": 18.09405016899109
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9966211318969727,
+              "minimum_stop": 0.9958625435829163
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.7890623211860657,
+              "minimum_stop": 0.3878909945487976
+            },
+            "102202": {
+              "n": 759,
+              "correct": 750,
+              "accuracy": 0.9881422924901185,
+              "mean_stop": 0.08294621855020523,
+              "minimum_stop": 0.021142005920410156
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "accuracy": 0.9927797833935018,
+              "mean_stop": 0.06617231667041779,
+              "minimum_stop": 0.011538028717041016
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8905245065689087,
+              "minimum_stop": 0.17489337921142578
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9057750701904297,
+              "minimum_stop": 0.0493350625038147
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9909385442733765,
+              "minimum_stop": 0.8918356895446777
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8998797535896301,
+              "minimum_stop": 0.4487656354904175
+            }
+          },
+          "score": 1.1469879437127515,
+          "epoch": 6,
+          "loss": 7.513161472976208,
+          "elapsed_s": 19.277477502822876
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9967989921569824,
+              "minimum_stop": 0.9962726831436157
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 35,
+              "accuracy": 0.875,
+              "mean_stop": 0.7397336959838867,
+              "minimum_stop": 0.3552377223968506
+            },
+            "102202": {
+              "n": 759,
+              "correct": 751,
+              "accuracy": 0.9894598155467721,
+              "mean_stop": 0.0882975161075592,
+              "minimum_stop": 0.022629857063293457
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.06742295622825623,
+              "minimum_stop": 0.011240839958190918
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8911618590354919,
+              "minimum_stop": 0.18254196643829346
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.905764639377594,
+              "minimum_stop": 0.049334824085235596
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9842130541801453,
+              "minimum_stop": 0.7677354216575623
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9028304815292358,
+              "minimum_stop": 0.4373827576637268
+            }
+          },
+          "score": 1.1311792485362178,
+          "epoch": 7,
+          "loss": 7.471711877733469,
+          "elapsed_s": 20.438003540039062
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9969072341918945,
+              "minimum_stop": 0.9964705109596252
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8416449427604675,
+              "minimum_stop": 0.5031390190124512
+            },
+            "102202": {
+              "n": 759,
+              "correct": 748,
+              "accuracy": 0.9855072463768116,
+              "mean_stop": 0.0939374715089798,
+              "minimum_stop": 0.02298903465270996
+            },
+            "104953": {
+              "n": 277,
+              "correct": 272,
+              "accuracy": 0.9819494584837545,
+              "mean_stop": 0.07681072503328323,
+              "minimum_stop": 0.012521982192993164
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8906576633453369,
+              "minimum_stop": 0.17748087644577026
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9059745669364929,
+              "minimum_stop": 0.049336910247802734
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.99482661485672,
+              "minimum_stop": 0.9575384259223938
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9291510581970215,
+              "minimum_stop": 0.5335183143615723
+            }
+          },
+          "score": 1.1067431198660593,
+          "epoch": 8,
+          "loss": 7.43342312797904,
+          "elapsed_s": 21.6227970123291
+        }
+      ]
+    },
+    "action_balanced_s2": {
+      "config": {
+        "action_margin_weight": 0.1,
+        "name": "action_balanced_s2",
+        "epochs": 12,
+        "lr": 3e-05,
+        "seed": 20261204,
+        "old_weight": 0.3,
+        "go_weight": 1.0,
+        "init": "combined_seed2",
+        "no_day2_go": false,
+        "standalone": true,
+        "dino": true,
+        "safe_go": false,
+        "teacher": null,
+        "student_init": "dino_balanced",
+        "kd_weight": 1.0,
+        "schedule_epochs": 30,
+        "minimum_go": 0.99
+      },
+      "selected": {
+        "groups": {
+          "02-05m34s-05m36s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9962936639785767,
+            "minimum_stop": 0.9953180551528931
+          },
+          "09-22m05s-22m09s": {
+            "n": 40,
+            "correct": 40,
+            "accuracy": 1.0,
+            "mean_stop": 0.8393025398254395,
+            "minimum_stop": 0.5227725505828857
+          },
+          "102202": {
+            "n": 759,
+            "correct": 752,
+            "accuracy": 0.9907773386034255,
+            "mean_stop": 0.06928503513336182,
+            "minimum_stop": 0.016902387142181396
+          },
+          "104953": {
+            "n": 277,
+            "correct": 275,
+            "accuracy": 0.9927797833935018,
+            "mean_stop": 0.05202789232134819,
+            "minimum_stop": 0.009873390197753906
+          },
+          "104953-01-02m02s-02m07s-white-line": {
+            "n": 50,
+            "correct": 47,
+            "accuracy": 0.94,
+            "mean_stop": 0.8906757235527039,
+            "minimum_stop": 0.17440509796142578
+          },
+          "104953-02-02m21s-03m01s-traffic-light": {
+            "n": 400,
+            "correct": 365,
+            "accuracy": 0.9125,
+            "mean_stop": 0.9056259393692017,
+            "minimum_stop": 0.049332261085510254
+          },
+          "104953-05-07m37s-07m39s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9841184616088867,
+            "minimum_stop": 0.7612501978874207
+          },
+          "104953-07-09m13s-09m15s": {
+            "n": 20,
+            "correct": 20,
+            "accuracy": 1.0,
+            "mean_stop": 0.9353076219558716,
+            "minimum_stop": 0.5686073303222656
+          }
+        },
+        "score": 1.1678344522766513,
+        "epoch": 9,
+        "loss": 7.973980139940977,
+        "elapsed_s": 22.697067499160767
+      },
+      "GO_training_samples": 572,
+      "original_training_samples": 5345,
+      "GO_eval_overlap": 0,
+      "history": [
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9952926635742188,
+              "minimum_stop": 0.9935842752456665
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.7985808849334717,
+              "minimum_stop": 0.5213890075683594
+            },
+            "102202": {
+              "n": 759,
+              "correct": 753,
+              "accuracy": 0.9920948616600791,
+              "mean_stop": 0.0971876010298729,
+              "minimum_stop": 0.023859679698944092
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.07876727730035782,
+              "minimum_stop": 0.01270592212677002
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.891244649887085,
+              "minimum_stop": 0.1855354905128479
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9048921465873718,
+              "minimum_stop": 0.04931926727294922
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9699389338493347,
+              "minimum_stop": 0.5233095288276672
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8798708915710449,
+              "minimum_stop": 0.4042770266532898
+            }
+          },
+          "score": 1.1595257571001176,
+          "epoch": 0,
+          "loss": null,
+          "elapsed_s": 11.382356405258179
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9955024719238281,
+              "minimum_stop": 0.9939261674880981
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8601392507553101,
+              "minimum_stop": 0.594987154006958
+            },
+            "102202": {
+              "n": 759,
+              "correct": 753,
+              "accuracy": 0.9920948616600791,
+              "mean_stop": 0.06720198690891266,
+              "minimum_stop": 0.016273081302642822
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.05380991846323013,
+              "minimum_stop": 0.01137089729309082
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8907361626625061,
+              "minimum_stop": 0.17547863721847534
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9052063226699829,
+              "minimum_stop": 0.04932546615600586
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9790269732475281,
+              "minimum_stop": 0.6800852417945862
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9098681211471558,
+              "minimum_stop": 0.46473103761672974
+            }
+          },
+          "score": 1.1595257571001176,
+          "epoch": 1,
+          "loss": 8.47623372450471,
+          "elapsed_s": 13.092344045639038
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9956261515617371,
+              "minimum_stop": 0.994212806224823
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.7871760129928589,
+              "minimum_stop": 0.41621649265289307
+            },
+            "102202": {
+              "n": 759,
+              "correct": 753,
+              "accuracy": 0.9920948616600791,
+              "mean_stop": 0.06390796601772308,
+              "minimum_stop": 0.015757322311401367
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.04923780634999275,
+              "minimum_stop": 0.010131895542144775
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8906078934669495,
+              "minimum_stop": 0.1742134690284729
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9051287770271301,
+              "minimum_stop": 0.04932504892349243
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9756536483764648,
+              "minimum_stop": 0.6198052167892456
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8957687616348267,
+              "minimum_stop": 0.38793373107910156
+            }
+          },
+          "score": 1.1470257571001177,
+          "epoch": 2,
+          "loss": 8.310881245881319,
+          "elapsed_s": 14.337709665298462
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9951545596122742,
+              "minimum_stop": 0.99298095703125
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.7621933817863464,
+              "minimum_stop": 0.3789592385292053
+            },
+            "102202": {
+              "n": 759,
+              "correct": 753,
+              "accuracy": 0.9920948616600791,
+              "mean_stop": 0.06499997526407242,
+              "minimum_stop": 0.016952335834503174
+            },
+            "104953": {
+              "n": 277,
+              "correct": 277,
+              "accuracy": 1.0,
+              "mean_stop": 0.0492105670273304,
+              "minimum_stop": 0.00990152359008789
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8907271027565002,
+              "minimum_stop": 0.17533117532730103
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9047451615333557,
+              "minimum_stop": 0.049320995807647705
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9559448957443237,
+              "minimum_stop": 0.29386264085769653
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.8778217434883118,
+              "minimum_stop": 0.37353986501693726
+            }
+          },
+          "score": 1.1387104743083005,
+          "epoch": 3,
+          "loss": 8.213932141661644,
+          "elapsed_s": 15.542027711868286
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9958379864692688,
+              "minimum_stop": 0.9945213198661804
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.7764069437980652,
+              "minimum_stop": 0.3881239891052246
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.06647241860628128,
+              "minimum_stop": 0.01683485507965088
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.05017863214015961,
+              "minimum_stop": 0.009859919548034668
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8907455205917358,
+              "minimum_stop": 0.175703227519989
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9051642417907715,
+              "minimum_stop": 0.04932671785354614
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9714897274971008,
+              "minimum_stop": 0.5422969460487366
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9043181538581848,
+              "minimum_stop": 0.4464010000228882
+            }
+          },
+          "score": 1.1470191694848344,
+          "epoch": 4,
+          "loss": 8.113176580518484,
+          "elapsed_s": 16.74747920036316
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9962235689163208,
+              "minimum_stop": 0.995337963104248
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 38,
+              "accuracy": 0.95,
+              "mean_stop": 0.8213386535644531,
+              "minimum_stop": 0.480901837348938
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.0691814124584198,
+              "minimum_stop": 0.01648014783859253
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "accuracy": 0.9927797833935018,
+              "mean_stop": 0.0526200570166111,
+              "minimum_stop": 0.009995222091674805
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.890692949295044,
+              "minimum_stop": 0.175101637840271
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9054661393165588,
+              "minimum_stop": 0.049330294132232666
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9866772890090942,
+              "minimum_stop": 0.8145378232002258
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9302617907524109,
+              "minimum_stop": 0.5598088502883911
+            }
+          },
+          "score": 1.159501118943318,
+          "epoch": 5,
+          "loss": 8.0686319693923,
+          "elapsed_s": 17.94196891784668
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9961678385734558,
+              "minimum_stop": 0.9951215386390686
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.7985435724258423,
+              "minimum_stop": 0.41376936435699463
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.06495603919029236,
+              "minimum_stop": 0.016265034675598145
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.048816025257110596,
+              "minimum_stop": 0.00979924201965332
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8906545042991638,
+              "minimum_stop": 0.17424392700195312
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9054388403892517,
+              "minimum_stop": 0.04932987689971924
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9783731698989868,
+              "minimum_stop": 0.6587285995483398
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9147738218307495,
+              "minimum_stop": 0.46323078870773315
+            }
+          },
+          "score": 1.1470191694848344,
+          "epoch": 6,
+          "loss": 8.04166754335165,
+          "elapsed_s": 19.135504484176636
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9964183568954468,
+              "minimum_stop": 0.9956421852111816
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.800268292427063,
+              "minimum_stop": 0.4100213050842285
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.06825819611549377,
+              "minimum_stop": 0.01635509729385376
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "accuracy": 0.9927797833935018,
+              "mean_stop": 0.052109844982624054,
+              "minimum_stop": 0.0098763108253479
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8906012773513794,
+              "minimum_stop": 0.1740240454673767
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9056015014648438,
+              "minimum_stop": 0.04933178424835205
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9870612025260925,
+              "minimum_stop": 0.8206065893173218
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9249494671821594,
+              "minimum_stop": 0.5032358169555664
+            }
+          },
+          "score": 1.1553344522766513,
+          "epoch": 7,
+          "loss": 8.015604309737682,
+          "elapsed_s": 20.329966068267822
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9960261583328247,
+              "minimum_stop": 0.9946874976158142
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.7654557228088379,
+              "minimum_stop": 0.3562023639678955
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.06320001184940338,
+              "minimum_stop": 0.015922367572784424
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.046849433332681656,
+              "minimum_stop": 0.009650886058807373
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8905841112136841,
+              "minimum_stop": 0.1731787919998169
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9053611755371094,
+              "minimum_stop": 0.04932910203933716
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9694992899894714,
+              "minimum_stop": 0.49821245670318604
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9075227975845337,
+              "minimum_stop": 0.44536447525024414
+            }
+          },
+          "score": 1.138685836151501,
+          "epoch": 8,
+          "loss": 7.9875795021653175,
+          "elapsed_s": 21.510204315185547
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9962936639785767,
+              "minimum_stop": 0.9953180551528931
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "accuracy": 1.0,
+              "mean_stop": 0.8393025398254395,
+              "minimum_stop": 0.5227725505828857
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.06928503513336182,
+              "minimum_stop": 0.016902387142181396
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "accuracy": 0.9927797833935018,
+              "mean_stop": 0.05202789232134819,
+              "minimum_stop": 0.009873390197753906
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8906757235527039,
+              "minimum_stop": 0.17440509796142578
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9056259393692017,
+              "minimum_stop": 0.049332261085510254
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9841184616088867,
+              "minimum_stop": 0.7612501978874207
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9353076219558716,
+              "minimum_stop": 0.5686073303222656
+            }
+          },
+          "score": 1.1678344522766513,
+          "epoch": 9,
+          "loss": 7.973980139940977,
+          "elapsed_s": 22.697067499160767
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9964125752449036,
+              "minimum_stop": 0.995543897151947
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 38,
+              "accuracy": 0.95,
+              "mean_stop": 0.8276882171630859,
+              "minimum_stop": 0.47687578201293945
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.06846947968006134,
+              "minimum_stop": 0.016725897789001465
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "accuracy": 0.9927797833935018,
+              "mean_stop": 0.05181584507226944,
+              "minimum_stop": 0.009836852550506592
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.890622615814209,
+              "minimum_stop": 0.17393314838409424
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9056843519210815,
+              "minimum_stop": 0.049333035945892334
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9871870875358582,
+              "minimum_stop": 0.8183276057243347
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9310779571533203,
+              "minimum_stop": 0.5366324186325073
+            }
+          },
+          "score": 1.159501118943318,
+          "epoch": 10,
+          "loss": 7.970149766653776,
+          "elapsed_s": 23.92033863067627
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9961742162704468,
+              "minimum_stop": 0.9949923157691956
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 36,
+              "accuracy": 0.9,
+              "mean_stop": 0.7588099241256714,
+              "minimum_stop": 0.34995412826538086
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.06471468508243561,
+              "minimum_stop": 0.016614139080047607
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.04817746579647064,
+              "minimum_stop": 0.00966578722000122
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.890607476234436,
+              "minimum_stop": 0.17360955476760864
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9055047631263733,
+              "minimum_stop": 0.0493311882019043
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9714012145996094,
+              "minimum_stop": 0.5294504165649414
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9070942997932434,
+              "minimum_stop": 0.4394541382789612
+            }
+          },
+          "score": 1.1403525028181676,
+          "epoch": 11,
+          "loss": 7.932618413120508,
+          "elapsed_s": 25.09065818786621
+        },
+        {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9963722229003906,
+              "minimum_stop": 0.9954372048377991
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 37,
+              "accuracy": 0.925,
+              "mean_stop": 0.7707816362380981,
+              "minimum_stop": 0.3769378066062927
+            },
+            "102202": {
+              "n": 759,
+              "correct": 752,
+              "accuracy": 0.9907773386034255,
+              "mean_stop": 0.0664975494146347,
+              "minimum_stop": 0.016845107078552246
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "accuracy": 0.9963898916967509,
+              "mean_stop": 0.04945387318730354,
+              "minimum_stop": 0.00969308614730835
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "accuracy": 0.94,
+              "mean_stop": 0.8906118869781494,
+              "minimum_stop": 0.173742413520813
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "accuracy": 0.9125,
+              "mean_stop": 0.9055269360542297,
+              "minimum_stop": 0.049331843852996826
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "accuracy": 1.0,
+              "mean_stop": 0.9777591824531555,
+              "minimum_stop": 0.6455580592155457
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 19,
+              "accuracy": 0.95,
+              "mean_stop": 0.9122193455696106,
+              "minimum_stop": 0.45214784145355225
+            }
+          },
+          "score": 1.1470191694848344,
+          "epoch": 12,
+          "loss": 7.940137825906277,
+          "elapsed_s": 26.285483598709106
+        }
+      ]
+    }
+  },
+  "temporal_review": [
+    {
+      "clip": "curb09",
+      "video": "/media/docker/moriyama/passing_robot_prototype/day2_val_videos/action_review_curb09.mp4",
+      "fps": 10.0,
+      "frames": 200,
+      "annotation": [
+        1325,
+        1329
+      ],
+      "context_truth": "not independently reviewed; only annotated stop interval scored",
+      "candidate": "action_blend_0.25",
+      "models": {
+        "baseline": {
+          "STOP_interval_frames": 40,
+          "raw_STOP_frames": 39,
+          "controller_STOP_frames": 36,
+          "first_controller_STOP_s": 1325.4,
+          "relative_to_annotated_start_s": 0.40000000000009095,
+          "transitions": [
+            {
+              "t": 1315.0,
+              "action": "UNCERTAIN",
+              "phase": "READY"
+            },
+            {
+              "t": 1316.0,
+              "action": "GO",
+              "phase": "READY"
+            },
+            {
+              "t": 1325.4,
+              "action": "STOP",
+              "phase": "WAIT_OPERATOR"
+            }
+          ]
+        },
+        "refined": {
+          "STOP_interval_frames": 40,
+          "raw_STOP_frames": 39,
+          "controller_STOP_frames": 36,
+          "first_controller_STOP_s": 1325.4,
+          "relative_to_annotated_start_s": 0.40000000000009095,
+          "transitions": [
+            {
+              "t": 1315.0,
+              "action": "UNCERTAIN",
+              "phase": "READY"
+            },
+            {
+              "t": 1316.0,
+              "action": "GO",
+              "phase": "READY"
+            },
+            {
+              "t": 1325.4,
+              "action": "STOP",
+              "phase": "WAIT_OPERATOR"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "clip": "white_line",
+      "video": "/media/docker/moriyama/passing_robot_prototype/day2_val_videos/action_review_white_line.mp4",
+      "fps": 10.0,
+      "frames": 250,
+      "annotation": [
+        122,
+        127
+      ],
+      "context_truth": "not independently reviewed; only annotated stop interval scored",
+      "candidate": "action_blend_0.25",
+      "models": {
+        "baseline": {
+          "STOP_interval_frames": 50,
+          "raw_STOP_frames": 48,
+          "controller_STOP_frames": 50,
+          "first_controller_STOP_s": 121.3,
+          "relative_to_annotated_start_s": -0.7000000000000028,
+          "transitions": [
+            {
+              "t": 112.0,
+              "action": "UNCERTAIN",
+              "phase": "READY"
+            },
+            {
+              "t": 113.0,
+              "action": "GO",
+              "phase": "READY"
+            },
+            {
+              "t": 121.3,
+              "action": "STOP",
+              "phase": "READY"
+            },
+            {
+              "t": 127.8,
+              "action": "GO",
+              "phase": "READY"
+            }
+          ]
+        },
+        "refined": {
+          "STOP_interval_frames": 50,
+          "raw_STOP_frames": 48,
+          "controller_STOP_frames": 50,
+          "first_controller_STOP_s": 121.3,
+          "relative_to_annotated_start_s": -0.7000000000000028,
+          "transitions": [
+            {
+              "t": 112.0,
+              "action": "UNCERTAIN",
+              "phase": "READY"
+            },
+            {
+              "t": 113.0,
+              "action": "GO",
+              "phase": "READY"
+            },
+            {
+              "t": 121.3,
+              "action": "STOP",
+              "phase": "READY"
+            },
+            {
+              "t": 127.8,
+              "action": "GO",
+              "phase": "READY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "clip": "signal",
+      "video": "/media/docker/moriyama/passing_robot_prototype/day2_val_videos/action_review_signal.mp4",
+      "fps": 10.0,
+      "frames": 570,
+      "annotation": [
+        141,
+        181
+      ],
+      "context_truth": "not independently reviewed; only annotated stop interval scored",
+      "candidate": "action_blend_0.25",
+      "models": {
+        "baseline": {
+          "STOP_interval_frames": 400,
+          "raw_STOP_frames": 365,
+          "controller_STOP_frames": 385,
+          "first_controller_STOP_s": 139.6,
+          "relative_to_annotated_start_s": -1.4000000000000057,
+          "transitions": [
+            {
+              "t": 131.0,
+              "action": "UNCERTAIN",
+              "phase": "READY"
+            },
+            {
+              "t": 132.0,
+              "action": "GO",
+              "phase": "READY"
+            },
+            {
+              "t": 139.6,
+              "action": "STOP",
+              "phase": "READY"
+            },
+            {
+              "t": 139.7,
+              "action": "STOP",
+              "phase": "WAIT_OPERATOR"
+            },
+            {
+              "t": 139.8,
+              "action": "STOP",
+              "phase": "WAIT_RED"
+            },
+            {
+              "t": 143.0,
+              "action": "STOP",
+              "phase": "WAIT_GREEN"
+            },
+            {
+              "t": 178.5,
+              "action": "STOP",
+              "phase": "READY"
+            },
+            {
+              "t": 179.5,
+              "action": "GO",
+              "phase": "READY"
+            }
+          ]
+        },
+        "refined": {
+          "STOP_interval_frames": 400,
+          "raw_STOP_frames": 365,
+          "controller_STOP_frames": 385,
+          "first_controller_STOP_s": 139.6,
+          "relative_to_annotated_start_s": -1.4000000000000057,
+          "transitions": [
+            {
+              "t": 131.0,
+              "action": "UNCERTAIN",
+              "phase": "READY"
+            },
+            {
+              "t": 132.0,
+              "action": "GO",
+              "phase": "READY"
+            },
+            {
+              "t": 139.6,
+              "action": "STOP",
+              "phase": "READY"
+            },
+            {
+              "t": 139.7,
+              "action": "STOP",
+              "phase": "WAIT_OPERATOR"
+            },
+            {
+              "t": 139.8,
+              "action": "STOP",
+              "phase": "WAIT_RED"
+            },
+            {
+              "t": 143.0,
+              "action": "STOP",
+              "phase": "WAIT_GREEN"
+            },
+            {
+              "t": 178.5,
+              "action": "STOP",
+              "phase": "READY"
+            },
+            {
+              "t": 179.5,
+              "action": "GO",
+              "phase": "READY"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "clip": "curb07",
+      "video": "/media/docker/moriyama/passing_robot_prototype/day2_val_videos/action_review_curb07.mp4",
+      "fps": 10.0,
+      "frames": 230,
+      "annotation": [
+        553,
+        555
+      ],
+      "context_truth": "not independently reviewed; only annotated stop interval scored",
+      "candidate": "action_blend_0.25",
+      "models": {
+        "baseline": {
+          "STOP_interval_frames": 20,
+          "raw_STOP_frames": 19,
+          "controller_STOP_frames": 20,
+          "first_controller_STOP_s": 550.6,
+          "relative_to_annotated_start_s": -2.3999999999999773,
+          "transitions": [
+            {
+              "t": 543.0,
+              "action": "UNCERTAIN",
+              "phase": "READY"
+            },
+            {
+              "t": 544.0,
+              "action": "GO",
+              "phase": "READY"
+            },
+            {
+              "t": 550.6,
+              "action": "STOP",
+              "phase": "WAIT_OPERATOR"
+            }
+          ]
+        },
+        "refined": {
+          "STOP_interval_frames": 20,
+          "raw_STOP_frames": 19,
+          "controller_STOP_frames": 20,
+          "first_controller_STOP_s": 550.4,
+          "relative_to_annotated_start_s": -2.6000000000000227,
+          "transitions": [
+            {
+              "t": 543.0,
+              "action": "UNCERTAIN",
+              "phase": "READY"
+            },
+            {
+              "t": 544.0,
+              "action": "GO",
+              "phase": "READY"
+            },
+            {
+              "t": 550.4,
+              "action": "STOP",
+              "phase": "READY"
+            },
+            {
+              "t": 550.6,
+              "action": "STOP",
+              "phase": "WAIT_OPERATOR"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "stress_review": {
+    "candidate": "action_blend_0.25",
+    "scope": "Fixed clean/dark/bright checks on two STOP clips and 60 sampled unused assumed-GO frames; repeated development data, not fresh recordings. No training or checkpoint selection on altered frames.",
+    "groups": {
+      "09-22m05s-22m09s:clean:baseline": {
+        "n": 40,
+        "correct": 40,
+        "mean_stop": 0.798336852811828
+      },
+      "09-22m05s-22m09s:clean:refined": {
+        "n": 40,
+        "correct": 40,
+        "mean_stop": 0.8179609842878914
+      },
+      "09-22m05s-22m09s:dark_gamma:baseline": {
+        "n": 40,
+        "correct": 39,
+        "mean_stop": 0.7517293723884702
+      },
+      "09-22m05s-22m09s:dark_gamma:refined": {
+        "n": 40,
+        "correct": 39,
+        "mean_stop": 0.7660190872453911
+      },
+      "09-22m05s-22m09s:bright_gamma:baseline": {
+        "n": 40,
+        "correct": 40,
+        "mean_stop": 0.7937440289326239
+      },
+      "09-22m05s-22m09s:bright_gamma:refined": {
+        "n": 40,
+        "correct": 40,
+        "mean_stop": 0.8166319581065167
+      },
+      "104953-07-09m13s-09m15s:clean:baseline": {
+        "n": 20,
+        "correct": 19,
+        "mean_stop": 0.8798535257354286
+      },
+      "104953-07-09m13s-09m15s:clean:refined": {
+        "n": 20,
+        "correct": 19,
+        "mean_stop": 0.8954257224463646
+      },
+      "104953-07-09m13s-09m15s:dark_gamma:baseline": {
+        "n": 20,
+        "correct": 18,
+        "mean_stop": 0.8387309833183842
+      },
+      "104953-07-09m13s-09m15s:dark_gamma:refined": {
+        "n": 20,
+        "correct": 18,
+        "mean_stop": 0.8560612163789593
+      },
+      "104953-07-09m13s-09m15s:bright_gamma:baseline": {
+        "n": 20,
+        "correct": 19,
+        "mean_stop": 0.8997019106534416
+      },
+      "104953-07-09m13s-09m15s:bright_gamma:refined": {
+        "n": 20,
+        "correct": 19,
+        "mean_stop": 0.9127981377038342
+      },
+      "102202:clean:baseline": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.11117837326833774
+      },
+      "102202:clean:refined": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.11004059871264706
+      },
+      "102202:dark_gamma:baseline": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.1070646487721327
+      },
+      "102202:dark_gamma:refined": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.10625574821351243
+      },
+      "102202:bright_gamma:baseline": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.11050927697319178
+      },
+      "102202:bright_gamma:refined": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.1085335255919768
+      },
+      "104953:clean:baseline": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.07009560933149674
+      },
+      "104953:clean:refined": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.0677483509317511
+      },
+      "104953:dark_gamma:baseline": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.06777496885817019
+      },
+      "104953:dark_gamma:refined": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.06587448987013711
+      },
+      "104953:bright_gamma:baseline": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.0721531281883537
+      },
+      "104953:bright_gamma:refined": {
+        "n": 30,
+        "correct": 30,
+        "mean_stop": 0.06957140982399507
+      }
+    }
+  },
+  "blends": {
+    "action_blend_0.25": {
+      "02-05m34s-05m36s": {
+        "n": 20,
+        "correct": 20,
+        "mean_stop": 0.9955336451530457
+      },
+      "09-22m05s-22m09s": {
+        "n": 40,
+        "correct": 40,
+        "mean_stop": 0.8182148933410645
+      },
+      "102202": {
+        "n": 759,
+        "correct": 753,
+        "mean_stop": 0.09436924010515213
+      },
+      "104953": {
+        "n": 277,
+        "correct": 276,
+        "mean_stop": 0.07668672502040863
+      },
+      "104953-01-02m02s-02m07s-white-line": {
+        "n": 50,
+        "correct": 47,
+        "mean_stop": 0.8913418650627136
+      },
+      "104953-02-02m21s-03m01s-traffic-light": {
+        "n": 400,
+        "correct": 365,
+        "mean_stop": 0.9051448106765747
+      },
+      "104953-05-07m37s-07m39s": {
+        "n": 20,
+        "correct": 20,
+        "mean_stop": 0.9762997627258301
+      },
+      "104953-07-09m13s-09m15s": {
+        "n": 20,
+        "correct": 19,
+        "mean_stop": 0.895393967628479
+      }
+    },
+    "action_blend_0.50": {
+      "02-05m34s-05m36s": {
+        "n": 20,
+        "correct": 20,
+        "mean_stop": 0.9957286715507507
+      },
+      "09-22m05s-22m09s": {
+        "n": 40,
+        "correct": 40,
+        "mean_stop": 0.8338853716850281
+      },
+      "102202": {
+        "n": 759,
+        "correct": 751,
+        "mean_stop": 0.09196128696203232
+      },
+      "104953": {
+        "n": 277,
+        "correct": 276,
+        "mean_stop": 0.07506559044122696
+      },
+      "104953-01-02m02s-02m07s-white-line": {
+        "n": 50,
+        "correct": 47,
+        "mean_stop": 0.8914257287979126
+      },
+      "104953-02-02m21s-03m01s-traffic-light": {
+        "n": 400,
+        "correct": 365,
+        "mean_stop": 0.9053298830986023
+      },
+      "104953-05-07m37s-07m39s": {
+        "n": 20,
+        "correct": 20,
+        "mean_stop": 0.9816149473190308
+      },
+      "104953-07-09m13s-09m15s": {
+        "n": 20,
+        "correct": 19,
+        "mean_stop": 0.9083952903747559
+      }
+    }
+  },
+  "unchanged_weights": {
+    "curb_encoder.pt": "b6cd0909248bd2e52826e9a3b885bfa954ecbb213f5a3abf458ac6ae343fdcee",
+    "digit_reader.pt": "b61f97475613f97cf9996b0dfea4ce054ca7a86d640103ca29b7030e3f6ece06",
+    "curb_spatial.pt": "379dd4c7c2fddfc4c40b63bd6f2d81d203d67947925531a32e841b2b1a0e92ab",
+    "plate_detector.pt": "ea03edbbe92b158ddd8320cba4bef8a49ea45266ab21c0db3eccecb03c082223",
+    "detector.pt": "a2dea6b358502d7259ac4049cd58a10d02114ff7f47b7fe9d944b20ade325ce6",
+    "curb.pt": "4a1ff3511345e0503c033570894ea79b8ccf85ef6df13a91ec13ca87b0722f4a",
+    "concepts.pt": "8c6a9b4d6b56256f36189cb01a9b3345ee6fddf57de6e2f092caf28e113edb9e",
+    "resnet18.pt": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+  }
+}

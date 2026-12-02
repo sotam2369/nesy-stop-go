@@ -17,3 +17,9 @@ Defaults specify seed 20261203 and LR 4e-4. Evaluation includes six excluded STO
 `export_spatial.py dino_balanced` traces the frozen encoder and learned head to local portable TorchScript files and writes a checksum manifest under `robust_day2/spatial_weights`. It requires that source checkout only for conversion. The exported inference bundle is already included in `weights/` and has no external training-source dependency. Re-exported models require a new native-video audit before deployment; the published report is bound to exact weight checksums.
 
 Exploratory flags for residual, no-new-GO and teacher-distillation controls are retained for provenance. The selected recipe uses direct curb learning and the pretrained encoder at runtime; distillation did not retain the desired improvement.
+
+## Action-confidence refinement
+
+See [the December 2 audit](../../docs/ACTION_REFINEMENT.md). `train_spatial.py` now supports `--action-margin-weight` (default zero). Initialize with `--student-init dino_balanced` for a matched warm-start trial. The tested margin recipe adds `--epochs 8 --schedule-epochs 30 --lr .00008 --action-margin-weight .15` to the existing standalone DINO/safe-GO options. A matched control uses margin weight zero. The new loss ignores soft transition labels; it does not simply harden every output.
+
+`review_action_refinement.py --candidate action_blend_0.25` renders four continuous native-camera videos in the existing Day 2 review directory using actual controller evidence. `stress_action_refinement.py` compares that candidate with the deployed model under fixed gamma changes. Both require the local caches and candidate checkpoints; neither updates deployed weights. Parameter averages tested in this audit use `(1-fraction)*original + fraction*margin_trial` for every head parameter, with fractions 0.25 and 0.5.
