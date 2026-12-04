@@ -15,7 +15,7 @@ from .motion import MotionFeedback
 from .passing import PassingMonitor, PlatePerception
 
 def parser():
-    p=argparse.ArgumentParser(description='Single-camera video -> concepts -> temporal logic -> STOP/GO/UNCERTAIN')
+    p=argparse.ArgumentParser(description='Single-camera video -> concepts -> STOP/GO probabilities by default; optional temporal controller')
     p.add_argument('--source',required=True,help='Video path, camera index, or RTSP/HTTP URL')
     p.add_argument('--weights',type=Path,default=Path('weights'))
     p.add_argument('--device',default='auto',help='auto, cpu, cuda, or cuda:0')
@@ -32,7 +32,10 @@ def parser():
     p.add_argument('--minimum-pause',type=float,default=3.)
     p.add_argument('--no-signal-tiles',action='store_true',help='Faster full-frame-only detection; reduces small-signal recall')
     p.add_argument('--operator-resume-file',type=Path,help='Touch this file to request non-signal operator resume')
-    p.add_argument('--probabilities-only',action='store_true',help='Output STOP/GO probabilities and stop reason only, without issuing STOP/GO commands or using resume/latches')
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument('--probabilities-only',dest='probabilities_only',action='store_true',help='Output STOP/GO probabilities and stop reason only (default); no commands or resume/latches')
+    mode.add_argument('--controller-mode',dest='probabilities_only',action='store_false',help='Enable temporal STOP/GO commands, pause states and operator-resume latches')
+    p.set_defaults(probabilities_only=True)
     p.add_argument('--plate-weights',type=Path,help='Optional directory with plate_detector.pt and digit_reader.pt for Task E')
     p.add_argument('--no-tts',action='store_true',help='Disable spoken Task E passing-robot announcement')
     motion=p.add_mutually_exclusive_group()
@@ -47,7 +50,7 @@ def main(argv=None):
     if args.max_frames is not None and args.max_frames<=0: raise SystemExit('--max-frames must be positive')
     torch.set_num_threads(args.threads)
     controller=Controller(PolicyConfig(stop_confirm_s=args.stop_confirm,go_confirm_s=args.go_confirm,minimum_pause_s=args.minimum_pause))
-    source=None;writer=None;out=None;last_emit=0.;last_frame_at=time.monotonic();processed=0
+    source=None;writer=None;out=None;last_emit=0.;last_frame_at=time.monotonic();processed=0;last_timestamp_s=0.
     resume_stamp=None
     if args.operator_resume_file and args.operator_resume_file.exists(): resume_stamp=args.operator_resume_file.stat().st_mtime_ns
     def emit(result):
@@ -56,6 +59,12 @@ def main(argv=None):
         print(line,flush=True)
         if out: out.write(line+'\n');out.flush()
         last_emit=time.monotonic()
+    def status_at(timestamp_s):
+        if args.probabilities_only:
+            return {'timestamp_s': float(timestamp_s), 'mode': 'probabilities_only',
+                    'stop': None, 'go': None, 'reason': 'no_fresh_frame', 'concepts': {}}
+        return controller.stale(timestamp_s)
+
     window = 'NeSy STOP/GO'
     window_open = False
     fullscreen = False
@@ -63,7 +72,7 @@ def main(argv=None):
     def preview_controls():
         nonlocal fullscreen
         key = cv2.waitKey(1) & 255
-        if key in (ord(' '), ord('r'), ord('R')):
+        if not args.probabilities_only and key in (ord(' '), ord('r'), ord('R')):
             controller.operator_resume()
         if key == ord('f'):
             fullscreen = not fullscreen
@@ -73,7 +82,7 @@ def main(argv=None):
 
     def preview_click(event, x, y, flags, userdata):
         left, top, right, bottom = RESUME_BUTTON
-        if event == cv2.EVENT_LBUTTONDOWN and left <= x <= right and top <= y <= bottom:
+        if not args.probabilities_only and event == cv2.EVENT_LBUTTONDOWN and left <= x <= right and top <= y <= bottom:
             controller.operator_resume()
 
     try:
@@ -83,7 +92,7 @@ def main(argv=None):
             cv2.setMouseCallback(window, preview_click)
             cv2.resizeWindow(window, 1100, 680)
             waiting_frame = np.zeros((540, 640, 3), dtype=np.uint8)
-            status = controller.stale(time.monotonic())
+            status = status_at(time.monotonic())
             status['reason'] = 'Starting camera and loading model'
             cv2.imshow(window, annotate(waiting_frame, status, []))
             cv2.waitKey(1)
@@ -103,14 +112,14 @@ def main(argv=None):
         source=VideoSource(args.source,live=True if args.live else None,timestamps_csv=args.timestamps_csv,input_fps=args.input_fps)
         if source.live and args.motion_csv: raise ValueError('--motion-csv requires file input')
         if not source.live and args.motion_feedback_file: raise ValueError('--motion-feedback-file requires live input')
-        motion=MotionFeedback(args.motion_csv,args.motion_feedback_file)
+        motion=MotionFeedback(args.motion_csv if not args.probabilities_only else None,args.motion_feedback_file if not args.probabilities_only else None)
         while True:
             packet=source.read()
             now=time.monotonic()
             if packet is None:
                 if source.eof: break
                 if now-last_frame_at>args.max_frame_age and now-last_emit>=.5:
-                    status = controller.stale(now)
+                    status = status_at(now)
                     emit(status)
                     if args.show:
                         cv2.imshow(window, annotate(waiting_frame, status, []))
@@ -118,11 +127,12 @@ def main(argv=None):
                     break
                 continue
             last_frame_at=packet.captured_at
+            last_timestamp_s=packet.timestamp_s
             if not args.probabilities_only and args.operator_resume_file and args.operator_resume_file.exists():
                 stamp=args.operator_resume_file.stat().st_mtime_ns
                 if stamp!=resume_stamp: controller.operator_resume();resume_stamp=stamp
             if source.live and now-packet.captured_at>args.max_frame_age:
-                status = {'timestamp_s': float(now), 'mode': 'probabilities_only', 'stop': None, 'go': None, 'reason': 'no_fresh_frame', 'concepts': {}} if args.probabilities_only else controller.stale(now)
+                status = status_at(now)
                 emit(status)
                 if args.show:
                     cv2.imshow(window, annotate(waiting_frame, status, []))
@@ -134,7 +144,7 @@ def main(argv=None):
             with contextlib.redirect_stdout(sys.stderr): concepts,evidence,boxes=perception(packet.image)
             elapsed=time.perf_counter()-started
             if source.live and time.monotonic()-packet.captured_at>args.max_frame_age:
-                result={'timestamp_s': float(time.monotonic()), 'mode': 'probabilities_only', 'stop': None, 'go': None, 'reason': 'no_fresh_frame', 'concepts': {}} if args.probabilities_only else controller.stale(time.monotonic())
+                result=status_at(time.monotonic())
             elif args.probabilities_only:
                 result={'timestamp_s': float(packet.timestamp_s), **score_probabilities(concepts, evidence)}
             else:
@@ -161,14 +171,14 @@ def main(argv=None):
                     if preview_controls():
                         break
             if args.max_frames and processed>=args.max_frames:break
-        t_end=time.monotonic() if source.live else controller.last_t or 0.
-        result={'timestamp_s': float(t_end), 'mode': 'probabilities_only', 'stop': None, 'go': None, 'reason': 'end_of_stream', 'concepts': {}} if args.probabilities_only else controller.stale(t_end)
+        t_end=time.monotonic() if source.live else last_timestamp_s
+        result=status_at(t_end)
         result['reason']='end_of_stream';emit(result)
         return 0
     except KeyboardInterrupt:
-        result=controller.stale(time.monotonic());result['reason']='interrupted';emit(result);return 130
+        result=status_at(time.monotonic());result['reason']='interrupted';emit(result);return 130
     except Exception as exc:
-        emit(controller.stale(time.monotonic()))
+        emit(status_at(time.monotonic()))
         print(f'{type(exc).__name__}: {exc}',file=sys.stderr);return 2
     finally:
         if source:source.close()

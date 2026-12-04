@@ -1,6 +1,6 @@
 # NeSy STOP/GO
 
-A single-camera video stream becomes detected objects, learned concepts, explicit temporal rules, and a `STOP`, `GO`, or `UNCERTAIN` output. No speed, odometry, recording ID, or future frame enters the neural model. Optional measured motion feedback is used only to acknowledge curb resumption in the controller.
+A single-camera video stream becomes detected objects, learned concepts and STOP/GO probabilities by default. Add `--controller-mode` for temporal `STOP`, `GO`, or `UNCERTAIN` commands and pause/resume states. No speed, odometry, recording ID, or future frame enters the neural model. Optional measured motion feedback is used only to acknowledge curb resumption in the controller.
 
 The portable perception model is the current experimental checkpoint, including its compact pretrained depth student. A converted Depth Anything V2 Small encoder supplies spatial curb features; its depth decoder and original source package are not required at runtime. Full-frame and ground-crop features come from **one camera**, not two camera angles.
 
@@ -19,17 +19,27 @@ pip install -e '.[test]'
 nesy-stop-go --source input.mp4 --weights weights --jsonl output/decisions.jsonl --annotated-output output/review.mp4
 ```
 
-To also enable **Task E (passing-robot 3-digit plate recognition)** after a signalized crosswalk release (`WAIT_GREEN → READY`), pass `--plate-weights weights` (and optionally `--no-tts` to disable spoken announcements):
+To also enable **Task E (passing-robot 3-digit plate recognition)** after a signalized crosswalk release (`WAIT_GREEN → READY`), pass `--controller-mode --plate-weights weights` (and optionally `--no-tts` to disable spoken announcements):
 
 ```bash
-nesy-stop-go --source 0 --weights weights --plate-weights weights --show
+nesy-stop-go --source 0 --weights weights --controller-mode --plate-weights weights --show
 ```
 
-For **probabilities-only mode** (outputs `stop`/`go` probabilities and `reason` without issuing `STOP`/`GO` commands or using resume/latches):
+**Probabilities-only mode is the default** (outputs `stop`/`go` probabilities and `reason` without issuing `STOP`/`GO` commands or using resume/latches):
 
 ```bash
-nesy-stop-go --source input.mp4 --weights weights --probabilities-only --jsonl output/probs.jsonl
+nesy-stop-go --source input.mp4 --weights weights --jsonl output/probs.jsonl
 ```
+
+The existing `--probabilities-only` flag remains supported. Use `--controller-mode` to explicitly enable commands, confirmation delays, latches and operator resume. The two mode flags cannot be combined.
+
+To export a folder of completed uploads with the repo visualizer and concept-history heatmaps:
+
+```bash
+python scripts/export_probability_videos.py --input-dir /path/to/uploads --output-dir output --weights weights
+```
+
+This batch utility requires `ffmpeg` on PATH (or `--ffmpeg /path/to/ffmpeg`). It verifies every output by decoding it fully, saves per-frame JSON alongside the video, and creates a review page. Original uploads remain unchanged.
 
 On macOS, run `bash scripts/setup_macos.sh` to create `.venv` and install the
 package. It uses Python 3.11 if present, or installs it with Homebrew. Then
@@ -52,13 +62,13 @@ nesy-stop-go --source 0 --weights weights --show
 nesy-stop-go --source rtsp://camera.local/stream --weights weights --jsonl output/live.jsonl
 ```
 
-Live capture keeps only the latest frame. It does not accumulate an inference queue. If frames are absent or too old, the output becomes `UNCERTAIN`; stop/wait memory is preserved. A stream error exits with status 2 and an `UNCERTAIN` event. File EOF also emits `UNCERTAIN` with `reason: end_of_stream`.
+Live capture keeps only the latest frame and does not accumulate an inference queue. In the default probability mode, missing/stale frames, file EOF and input errors emit null `stop`/`go` values with a reason; they do not emit an action or use a latch. In `--controller-mode`, those events emit `UNCERTAIN` and preserve pending stop/wait memory. Input errors exit with status 2.
 
-One JSON object is written to stdout for each processed frame; diagnostic logs go to stderr. `--jsonl` saves the same objects. The optional video shows detections, estimated distance, all eight concepts, the action, phase, and operator wait. `--show` enables `r` for operator resume and `q` to exit.
+One JSON object is written to stdout for each processed frame; diagnostic logs go to stderr. `--jsonl` saves the same objects. The default annotated video shows detections, estimated distance, six displayed concept percentages and a STOP/GO probability bar. Controller mode additionally shows the action, phase and operator wait. `--show` enables `q` to exit and `f` for full screen; Space/r and the resume button apply only in controller mode.
 
 ## Decisions and rules
 
-[docs/RULES.md](docs/RULES.md) specifies the controller. Important behavior:
+[docs/RULES.md](docs/RULES.md) specifies the optional `--controller-mode` controller. Important behavior:
 
 - At the entry curb or confirmed white-line stop position, STOP for at least 3 seconds. A non-signal pause requires an operator resume event.
 - At a relevant signal-controlled entry, arriving on green means wait for red, then the next confirmed green. Arriving on red means wait for the next confirmed green. Green can release the curb/line pause after its minimum duration and after obstacles clear.
@@ -75,7 +85,7 @@ These deployment-facing pause/latch rules are **more complete than the recent re
 In headless mode, start with:
 
 ```bash
-nesy-stop-go --source 0 --weights weights --operator-resume-file /tmp/nesy-resume
+nesy-stop-go --source 0 --weights weights --controller-mode --operator-resume-file /tmp/nesy-resume
 ```
 
 Touch `/tmp/nesy-resume` after a non-signal stop to send one resume event. A file existing before startup does not count. An explicit resume request cannot skip the minimum pause, clear an obstacle, or override a red-light wait. The Python API also exposes `Controller.operator_resume()`.
@@ -131,7 +141,7 @@ Motion feedback is optional and **never enters the neural model**. Video pixels 
 For a recorded video, supply the measured motion CSV and a matching camera clock:
 
 ```bash
-nesy-stop-go --source clip.mp4 --weights weights --timestamps-csv clip_labels.csv --motion-csv measured_motion.csv
+nesy-stop-go --source clip.mp4 --weights weights --controller-mode --timestamps-csv clip_labels.csv --motion-csv measured_motion.csv
 ```
 
 CSV columns are `camera_time_s` (or `timestamp_s`) and `robot_moving` (`true`/`false`), or measured `linear_mps`. Speeds ≤0.03 m/s count as stationary, ≥0.10 m/s as moving; the intermediate band is unknown. Samples are causal and must be at most 0.5 s old. Use reliable measured motion, not weak/unreliable S07 motion labels.
@@ -139,7 +149,7 @@ CSV columns are `camera_time_s` (or `timestamp_s`) and `robot_moving` (`true`/`f
 For a live stream, an external motion subscriber can atomically update a JSON file:
 
 ```bash
-nesy-stop-go --source 0 --weights weights --motion-feedback-file /tmp/robot-motion.json
+nesy-stop-go --source 0 --weights weights --controller-mode --motion-feedback-file /tmp/robot-motion.json
 ```
 
 File format: `{"timestamp_s": 12345.6, "robot_moving": true}`. The timestamp must use the same local monotonic clock as capture, ideally obtained from `time.monotonic()` on receipt of a fresh measured-motion sample. Write via a temporary file and atomic rename. Stale, future, malformed or unknown feedback cannot clear a latch. In the Python API, pass these as `robot_moving` and `motion_timestamp_s` in the evidence dictionary.
