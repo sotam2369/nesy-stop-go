@@ -22,12 +22,12 @@
       "sha256": "a2dea6b358502d7259ac4049cd58a10d02114ff7f47b7fe9d944b20ade325ce6"
     },
     "curb.pt": {
-      "bytes": 46111271,
-      "sha256": "4a1ff3511345e0503c033570894ea79b8ccf85ef6df13a91ec13ca87b0722f4a"
+      "bytes": 46115047,
+      "sha256": "721b578fd0891810afc5131128dfe74cacb7eb024374af1edf510854c153edff"
     },
     "concepts.pt": {
-      "bytes": 3005135,
-      "sha256": "8c6a9b4d6b56256f36189cb01a9b3345ee6fddf57de6e2f092caf28e113edb9e"
+      "bytes": 3008271,
+      "sha256": "8a41a821daf31cd78280336cc4ade5e33f820b705bddf163984054a18fefe87d"
     },
     "resnet18.pt": {
       "bytes": 46830571,
@@ -201,7 +201,7 @@
     }
   },
   "training_update": {
-    "method": "Spatial curb concept learning on all data (dino_all_data)",
+    "method": "layer4 + curb heads with 112003 motion stop (4m55-4m56), self_video2 held out",
     "full_data_refit": true
   },
   "blur_training": {
