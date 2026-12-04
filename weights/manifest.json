@@ -10,8 +10,8 @@
       "sha256": "b61f97475613f97cf9996b0dfea4ce054ca7a86d640103ca29b7030e3f6ece06"
     },
     "curb_spatial.pt": {
-      "bytes": 391158,
-      "sha256": "ad161860f7a1367d0600198c27c0e12ad074b634e6bb5dba641a5a5e611f58ed"
+      "bytes": 390966,
+      "sha256": "5fb0ef46f182142f4867d0024b3b3378c00ff23ce1cf63761d74fb6214aedb50"
     },
     "plate_detector.pt": {
       "bytes": 5483098,
@@ -57,14 +57,7 @@
     "head_parameters": 91937,
     "supervision": "Final STOP/GO through unchanged fuzzy rules; existing white-line negatives; no new manual curb concepts",
     "curb_fusion": "Spatial head replaces only at_curb; other atoms retain the held-out combined_seed2 base",
-    "validation_clips_excluded": [
-      "02-05m34s-05m36s",
-      "09-22m05s-22m09s",
-      "104953-01-02m02s-02m07s-white-line",
-      "104953-02-02m21s-03m01s-traffic-light",
-      "104953-05-07m37s-07m39s",
-      "104953-07-09m13s-09m15s"
-    ],
+    "validation_clips_excluded": [],
     "Day2_GO_training_samples": 541,
     "validation_scope": "Development selection, six STOP clips and adjacent GO buffers excluded; GO denominators differ from prior all-GO audit. No full-data refit.",
     "base_selected": {
@@ -208,9 +201,8 @@
     }
   },
   "training_update": {
-    "method": "Label-independent blur augmentation and clean-teacher consistency for spatial curb concept; final STOP/GO rule supervision retained",
-    "full_data_refit": false,
-    "report": "docs/BLUR_ROBUSTNESS.md"
+    "method": "Spatial curb concept learning on all data (dino_all_data)",
+    "full_data_refit": true
   },
   "blur_training": {
     "method": "Paired label-independent blur augmentation + unchanged STOP/GO rule loss + fixed-clean-teacher consistency on spatial curb atom",
