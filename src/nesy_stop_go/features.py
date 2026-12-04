@@ -12,7 +12,7 @@ from .network import DepthCycleConcepts, CONCEPT_NAMES
 from .detector import detect_variants
 
 class Perception:
-    def __init__(self, weights, device='auto', verify=True, signal_tiles=True):
+    def __init__(self, weights, device='auto', verify=True, signal_tiles=True, use_spatial_curb=False):
         weights = Path(weights)
         manifest_path = weights/'manifest.json'
         manifest = json.loads(manifest_path.read_text()) if verify or manifest_path.exists() else {}
@@ -41,7 +41,7 @@ class Perception:
         self.curb.load_state_dict(torch.load(weights/'curb.pt', map_location='cpu', weights_only=True)['state'])
         self.model = DepthCycleConcepts().to(self.device).eval()
         self.model.load_state_dict(torch.load(weights/'concepts.pt', map_location='cpu', weights_only=True)['state'])
-        self.spatial_curb = manifest.get('spatial_curb')
+        self.spatial_curb = manifest.get('spatial_curb') if use_spatial_curb else None
         if self.spatial_curb:
             if self.spatial_curb['feature_source'] != 'depth_anything_v2_vits':
                 raise ValueError('Unsupported spatial curb encoder')
