@@ -1,5 +1,7 @@
 # Current experiment model
 
+Version 0.1.4 replaces only the learned spatial curb head with a blur-trained continuation. Encoder, detector, other concepts and action rules are unchanged. Native clean evaluation had no newly incorrect frames and one recovered STOP. Blur failures remain; see [training, tests and limits](BLUR_ROBUSTNESS.md). Probability-only output is now the CLI default; temporal commands require `--controller-mode`.
+
 The subsequent [YOLO-input ablation](CURB_YOLO_ABLATION.md) did not justify replacing the spatial-only default. Optional study heads are included under `experiments/curb_yolo/checkpoints/`.
 
 Current version 0.1.3 uses [spatial curb learning](SPATIAL_CURB.md): a frozen Depth Anything V2 Small encoder plus a learned spatial head supplies `at_curb`. It replaces the older fused curb prediction. Six Day 2 STOP clips remain excluded; 541 separated GO examples were added. The exported model was validated directly, without an all-data refit. The notes below describe earlier components and development history; the spatial report defines the current Day 2 split and runtime cost.

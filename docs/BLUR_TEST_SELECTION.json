@@ -1,0 +1,296 @@
+[
+  {
+    "clip": 1,
+    "file": "illegal-960x620-06m10s-06m20s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 1,
+    "file": "illegal-960x620-06m10s-06m20s.mp4",
+    "kind": "peak_stop",
+    "frame": 56,
+    "time_s": 5.6000000000000005
+  },
+  {
+    "clip": 1,
+    "file": "illegal-960x620-06m10s-06m20s.mp4",
+    "kind": "end",
+    "frame": 99,
+    "time_s": 9.9
+  },
+  {
+    "clip": 2,
+    "file": "illegal-960x620-06m43s-06m53s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 2,
+    "file": "illegal-960x620-06m43s-06m53s.mp4",
+    "kind": "peak_stop",
+    "frame": 35,
+    "time_s": 3.5
+  },
+  {
+    "clip": 2,
+    "file": "illegal-960x620-06m43s-06m53s.mp4",
+    "kind": "end",
+    "frame": 99,
+    "time_s": 9.9
+  },
+  {
+    "clip": 3,
+    "file": "illegal-960x620-07m56s-08m56s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 3,
+    "file": "illegal-960x620-07m56s-08m56s.mp4",
+    "kind": "peak_stop",
+    "frame": 253,
+    "time_s": 25.3
+  },
+  {
+    "clip": 3,
+    "file": "illegal-960x620-07m56s-08m56s.mp4",
+    "kind": "end",
+    "frame": 599,
+    "time_s": 59.900000000000006
+  },
+  {
+    "clip": 4,
+    "file": "illegal-960x620-08m18s-08m25s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 4,
+    "file": "illegal-960x620-08m18s-08m25s.mp4",
+    "kind": "peak_stop",
+    "frame": 39,
+    "time_s": 3.9000000000000004
+  },
+  {
+    "clip": 4,
+    "file": "illegal-960x620-08m18s-08m25s.mp4",
+    "kind": "end",
+    "frame": 69,
+    "time_s": 6.9
+  },
+  {
+    "clip": 5,
+    "file": "illegal-960x620-10m18s-10m25s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 5,
+    "file": "illegal-960x620-10m18s-10m25s.mp4",
+    "kind": "peak_stop",
+    "frame": 52,
+    "time_s": 5.2
+  },
+  {
+    "clip": 5,
+    "file": "illegal-960x620-10m18s-10m25s.mp4",
+    "kind": "end",
+    "frame": 69,
+    "time_s": 6.9
+  },
+  {
+    "clip": 6,
+    "file": "illegal-960x620-16m40s-16m50s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 6,
+    "file": "illegal-960x620-16m40s-16m50s.mp4",
+    "kind": "peak_stop",
+    "frame": 65,
+    "time_s": 6.5
+  },
+  {
+    "clip": 6,
+    "file": "illegal-960x620-16m40s-16m50s.mp4",
+    "kind": "end",
+    "frame": 99,
+    "time_s": 9.9
+  },
+  {
+    "clip": 7,
+    "file": "illegal-960x620-23m17s-23m25s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 7,
+    "file": "illegal-960x620-23m17s-23m25s.mp4",
+    "kind": "peak_stop",
+    "frame": 26,
+    "time_s": 2.6
+  },
+  {
+    "clip": 7,
+    "file": "illegal-960x620-23m17s-23m25s.mp4",
+    "kind": "end",
+    "frame": 79,
+    "time_s": 7.9
+  },
+  {
+    "clip": 8,
+    "file": "illegal-960x620-28m38s-28m43s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 8,
+    "file": "illegal-960x620-28m38s-28m43s.mp4",
+    "kind": "peak_stop",
+    "frame": 21,
+    "time_s": 2.1
+  },
+  {
+    "clip": 8,
+    "file": "illegal-960x620-28m38s-28m43s.mp4",
+    "kind": "end",
+    "frame": 49,
+    "time_s": 4.9
+  },
+  {
+    "clip": 9,
+    "file": "illegal-960x620-30m38s-30m43s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 9,
+    "file": "illegal-960x620-30m38s-30m43s.mp4",
+    "kind": "peak_stop",
+    "frame": 31,
+    "time_s": 3.1
+  },
+  {
+    "clip": 9,
+    "file": "illegal-960x620-30m38s-30m43s.mp4",
+    "kind": "end",
+    "frame": 49,
+    "time_s": 4.9
+  },
+  {
+    "clip": 10,
+    "file": "illegal-960x620-31m00s-31m10s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 10,
+    "file": "illegal-960x620-31m00s-31m10s.mp4",
+    "kind": "peak_stop",
+    "frame": 25,
+    "time_s": 2.5
+  },
+  {
+    "clip": 10,
+    "file": "illegal-960x620-31m00s-31m10s.mp4",
+    "kind": "end",
+    "frame": 99,
+    "time_s": 9.9
+  },
+  {
+    "clip": 11,
+    "file": "illegal-960x620-32m05s-32m13s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 11,
+    "file": "illegal-960x620-32m05s-32m13s.mp4",
+    "kind": "peak_stop",
+    "frame": 28,
+    "time_s": 2.8000000000000003
+  },
+  {
+    "clip": 11,
+    "file": "illegal-960x620-32m05s-32m13s.mp4",
+    "kind": "end",
+    "frame": 79,
+    "time_s": 7.9
+  },
+  {
+    "clip": 12,
+    "file": "illegal-960x620-32m35s-32m45s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 12,
+    "file": "illegal-960x620-32m35s-32m45s.mp4",
+    "kind": "peak_stop",
+    "frame": 36,
+    "time_s": 3.6
+  },
+  {
+    "clip": 12,
+    "file": "illegal-960x620-32m35s-32m45s.mp4",
+    "kind": "end",
+    "frame": 99,
+    "time_s": 9.9
+  },
+  {
+    "clip": 13,
+    "file": "traffic light 26m40s-27m40s.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 13,
+    "file": "traffic light 26m40s-27m40s.mp4",
+    "kind": "peak_stop",
+    "frame": 88,
+    "time_s": 8.8
+  },
+  {
+    "clip": 13,
+    "file": "traffic light 26m40s-27m40s.mp4",
+    "kind": "end",
+    "frame": 599,
+    "time_s": 59.900000000000006
+  },
+  {
+    "clip": 14,
+    "file": "traffic light.mp4",
+    "kind": "start",
+    "frame": 0,
+    "time_s": 0.0
+  },
+  {
+    "clip": 14,
+    "file": "traffic light.mp4",
+    "kind": "peak_stop",
+    "frame": 176,
+    "time_s": 17.6
+  },
+  {
+    "clip": 14,
+    "file": "traffic light.mp4",
+    "kind": "end",
+    "frame": 599,
+    "time_s": 59.900000000000006
+  }
+]

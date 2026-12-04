@@ -154,7 +154,7 @@ nesy-stop-go --source 0 --weights weights --controller-mode --motion-feedback-fi
 
 File format: `{"timestamp_s": 12345.6, "robot_moving": true}`. The timestamp must use the same local monotonic clock as capture, ideally obtained from `time.monotonic()` on receipt of a fresh measured-motion sample. Write via a temporary file and atomic rename. Stale, future, malformed or unknown feedback cannot clear a latch. In the Python API, pass these as `robot_moving` and `motion_timestamp_s` in the evidence dictionary.
 
-Latest checkpoint: [spatial curb results and training details](docs/SPATIAL_CURB.md).
+Latest checkpoint: [blur-robust curb training and validation](docs/BLUR_ROBUSTNESS.md), building on the [spatial curb model](docs/SPATIAL_CURB.md).
 
 [VIDVIP detector retraining audit](docs/VIDVIP_RETRAIN.md): improved dataset metrics, but the candidate was rejected for robot-camera person-detection regression.
 

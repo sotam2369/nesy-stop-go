@@ -10,8 +10,8 @@
       "sha256": "b61f97475613f97cf9996b0dfea4ce054ca7a86d640103ca29b7030e3f6ece06"
     },
     "curb_spatial.pt": {
-      "bytes": 391362,
-      "sha256": "379dd4c7c2fddfc4c40b63bd6f2d81d203d67947925531a32e841b2b1a0e92ab"
+      "bytes": 391158,
+      "sha256": "ad161860f7a1367d0600198c27c0e12ad074b634e6bb5dba641a5a5e611f58ed"
     },
     "plate_detector.pt": {
       "bytes": 5483098,
@@ -66,25 +66,8 @@
       "104953-07-09m13s-09m15s"
     ],
     "Day2_GO_training_samples": 541,
-    "config": {
-      "name": "dino_balanced",
-      "epochs": 10,
-      "lr": 0.0004,
-      "seed": 20261203,
-      "old_weight": 0.3,
-      "go_weight": 0.5,
-      "init": "combined_seed2",
-      "no_day2_go": false,
-      "standalone": true,
-      "dino": true,
-      "safe_go": true,
-      "teacher": null,
-      "student_init": null,
-      "kd_weight": 1.0,
-      "schedule_epochs": 50,
-      "minimum_go": 0.985
-    },
-    "selected": {
+    "validation_scope": "Development selection, six STOP clips and adjacent GO buffers excluded; GO denominators differ from prior all-GO audit. No full-data refit.",
+    "base_selected": {
       "groups": {
         "02-05m34s-05m36s": {
           "n": 20,
@@ -148,10 +131,350 @@
       "loss": 7.971518207341433,
       "elapsed_s": 21.805370330810547
     },
-    "validation_scope": "Development selection, six STOP clips and adjacent GO buffers excluded; GO denominators differ from prior all-GO audit. No full-data refit."
+    "base_config": {
+      "name": "dino_balanced",
+      "epochs": 10,
+      "lr": 0.0004,
+      "seed": 20261203,
+      "old_weight": 0.3,
+      "go_weight": 0.5,
+      "init": "combined_seed2",
+      "no_day2_go": false,
+      "standalone": true,
+      "dino": true,
+      "safe_go": true,
+      "teacher": null,
+      "student_init": null,
+      "kd_weight": 1.0,
+      "schedule_epochs": 50,
+      "minimum_go": 0.985
+    },
+    "selected": {
+      "groups": {
+        "02-05m34s-05m36s": {
+          "n": 20,
+          "correct": 20,
+          "mean_stop": 0.9947940707206726
+        },
+        "09-22m05s-22m09s": {
+          "n": 40,
+          "correct": 40,
+          "mean_stop": 0.8116350173950195
+        },
+        "102202": {
+          "n": 759,
+          "correct": 753,
+          "mean_stop": 0.07916487008333206
+        },
+        "104953": {
+          "n": 277,
+          "correct": 276,
+          "mean_stop": 0.06872908025979996
+        },
+        "104953-01-02m02s-02m07s-white-line": {
+          "n": 50,
+          "correct": 47,
+          "mean_stop": 0.8905402421951294
+        },
+        "104953-02-02m21s-03m01s-traffic-light": {
+          "n": 400,
+          "correct": 365,
+          "mean_stop": 0.904615044593811
+        },
+        "104953-05-07m37s-07m39s": {
+          "n": 20,
+          "correct": 20,
+          "mean_stop": 0.9711817502975464
+        },
+        "104953-07-09m13s-09m15s": {
+          "n": 20,
+          "correct": 20,
+          "mean_stop": 0.9263125658035278
+        }
+      },
+      "STOP_correct": 512,
+      "STOP_n": 550,
+      "GO_correct": 1029,
+      "GO_n": 1036
+    },
+    "config": {
+      "name": "blur_kd2",
+      "epochs": 18,
+      "lr": 8e-05,
+      "blur_kd": 2.0,
+      "clean_kd": 1.0,
+      "seed": 20261204,
+      "prepare_only": false
+    }
   },
   "training_update": {
-    "method": "Spatial curb concept learning; see spatial_curb metadata and docs/SPATIAL_CURB.md",
-    "full_data_refit": false
+    "method": "Label-independent blur augmentation and clean-teacher consistency for spatial curb concept; final STOP/GO rule supervision retained",
+    "full_data_refit": false,
+    "report": "docs/BLUR_ROBUSTNESS.md"
+  },
+  "blur_training": {
+    "method": "Paired label-independent blur augmentation + unchanged STOP/GO rule loss + fixed-clean-teacher consistency on spatial curb atom",
+    "training_items": 5886,
+    "new_videos_2_used_for_training": false,
+    "config": {
+      "name": "blur_kd2",
+      "epochs": 18,
+      "lr": 8e-05,
+      "blur_kd": 2.0,
+      "clean_kd": 1.0,
+      "seed": 20261204,
+      "prepare_only": false
+    },
+    "selected": {
+      "conditions": {
+        "clean": {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.9947940707206726
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "mean_stop": 0.8116350173950195
+            },
+            "102202": {
+              "n": 759,
+              "correct": 753,
+              "mean_stop": 0.07916487008333206
+            },
+            "104953": {
+              "n": 277,
+              "correct": 276,
+              "mean_stop": 0.06872908025979996
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "mean_stop": 0.8905402421951294
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "mean_stop": 0.904615044593811
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.9711817502975464
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.9263125658035278
+            }
+          },
+          "STOP_correct": 512,
+          "STOP_n": 550,
+          "GO_correct": 1029,
+          "GO_n": 1036
+        },
+        "gaussian5": {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.995516300201416
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 34,
+              "mean_stop": 0.7011181712150574
+            },
+            "102202": {
+              "n": 759,
+              "correct": 756,
+              "mean_stop": 0.07607556879520416
+            },
+            "104953": {
+              "n": 277,
+              "correct": 277,
+              "mean_stop": 0.06608550250530243
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "mean_stop": 0.8907403349876404
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "mean_stop": 0.9034807085990906
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 19,
+              "mean_stop": 0.9310599565505981
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.8908632397651672
+            }
+          },
+          "STOP_correct": 505,
+          "STOP_n": 550,
+          "GO_correct": 1033,
+          "GO_n": 1036
+        },
+        "vertical9": {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.9945677518844604
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "mean_stop": 0.8928340673446655
+            },
+            "102202": {
+              "n": 759,
+              "correct": 745,
+              "mean_stop": 0.0945233628153801
+            },
+            "104953": {
+              "n": 277,
+              "correct": 269,
+              "mean_stop": 0.09752138704061508
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "mean_stop": 0.8912573456764221
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "mean_stop": 0.9048341512680054
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.9788569211959839
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.9444751739501953
+            }
+          },
+          "STOP_correct": 512,
+          "STOP_n": 550,
+          "GO_correct": 1014,
+          "GO_n": 1036
+        },
+        "vertical21": {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.9312528371810913
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 0,
+              "mean_stop": 0.19412660598754883
+            },
+            "102202": {
+              "n": 759,
+              "correct": 755,
+              "mean_stop": 0.1052846610546112
+            },
+            "104953": {
+              "n": 277,
+              "correct": 275,
+              "mean_stop": 0.10337267071008682
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 48,
+              "mean_stop": 0.8953248858451843
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 359,
+              "mean_stop": 0.8668335676193237
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 19,
+              "mean_stop": 0.9001081585884094
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 12,
+              "mean_stop": 0.49198848009109497
+            }
+          },
+          "STOP_correct": 458,
+          "STOP_n": 550,
+          "GO_correct": 1030,
+          "GO_n": 1036
+        },
+        "diagonal13": {
+          "groups": {
+            "02-05m34s-05m36s": {
+              "n": 20,
+              "correct": 20,
+              "mean_stop": 0.99482262134552
+            },
+            "09-22m05s-22m09s": {
+              "n": 40,
+              "correct": 40,
+              "mean_stop": 0.8926290273666382
+            },
+            "102202": {
+              "n": 759,
+              "correct": 749,
+              "mean_stop": 0.09281406551599503
+            },
+            "104953": {
+              "n": 277,
+              "correct": 268,
+              "mean_stop": 0.10002213716506958
+            },
+            "104953-01-02m02s-02m07s-white-line": {
+              "n": 50,
+              "correct": 47,
+              "mean_stop": 0.8909264206886292
+            },
+            "104953-02-02m21s-03m01s-traffic-light": {
+              "n": 400,
+              "correct": 365,
+              "mean_stop": 0.9046409726142883
+            },
+            "104953-05-07m37s-07m39s": {
+              "n": 20,
+              "correct": 19,
+              "mean_stop": 0.9314807653427124
+            },
+            "104953-07-09m13s-09m15s": {
+              "n": 20,
+              "correct": 18,
+              "mean_stop": 0.8449605703353882
+            }
+          },
+          "STOP_correct": 509,
+          "STOP_n": 550,
+          "GO_correct": 1017,
+          "GO_n": 1036
+        }
+      },
+      "clean_lost_frames": 0,
+      "clean_gate_pass": true,
+      "robust_balanced_accuracy": 0.9448762723762724,
+      "epoch": 1,
+      "loss": 21.939895555377007,
+      "elapsed_s": 14.432387351989746
+    },
+    "checkpoint": "blur_kd2_gated.pt"
   }
 }
