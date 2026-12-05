@@ -17,12 +17,13 @@ class PlateDigitReader(nn.Module):
 
     def __init__(self):
         super().__init__()
+        from .network import _MPSAdaptiveAvgPool2d
         self.backbone = nn.Sequential(
             nn.Conv2d(3, 32, 3, padding=1), nn.BatchNorm2d(32), nn.ReLU(inplace=True), nn.MaxPool2d(2),
             nn.Conv2d(32, 64, 3, padding=1), nn.BatchNorm2d(64), nn.ReLU(inplace=True), nn.MaxPool2d(2),
             nn.Conv2d(64, 128, 3, padding=1), nn.BatchNorm2d(128), nn.ReLU(inplace=True), nn.MaxPool2d(2),
             nn.Conv2d(128, 192, 3, padding=1), nn.BatchNorm2d(192), nn.ReLU(inplace=True),
-            nn.AdaptiveAvgPool2d((2, 3)),
+            _MPSAdaptiveAvgPool2d((2, 3)),
             nn.Flatten(),
         )
         feat = 192 * 2 * 3

@@ -147,6 +147,22 @@ class BoxSetEncoder(nn.Module):
         return torch.cat([mean_pool, max_pool], dim=-1)
 
 
+class _MPSAdaptiveAvgPool2d(nn.Module):
+    """AdaptiveAvgPool2d with CPU fallback on MPS when input sizes aren't divisible by output_size."""
+
+    def __init__(self, output_size: tuple[int, int]):
+        super().__init__()
+        self.output_size = output_size
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if x.device.type == 'mps':
+            h, w = x.shape[-2:]
+            oh, ow = self.output_size
+            if (h % oh != 0) or (w % ow != 0):
+                return F.adaptive_avg_pool2d(x.cpu(), self.output_size).to(x.device)
+        return F.adaptive_avg_pool2d(x, self.output_size)
+
+
 class SpatialResNetEncoder(nn.Module):
     """Single shared ResNet-18 keeping a compact 2D spatial grid on (full, ground)."""
 
@@ -165,7 +181,7 @@ class SpatialResNetEncoder(nn.Module):
             nn.Conv2d(512, 16, kernel_size=1, bias=False),
             nn.GroupNorm(4, 16),
             nn.SiLU(),
-            nn.AdaptiveAvgPool2d((2, 4)),
+            _MPSAdaptiveAvgPool2d((2, 4)),
             nn.Flatten(),
         )
         self.ground_dim = 16 * 2 * 4
@@ -194,7 +210,7 @@ class SignalCropHead(nn.Module):
             nn.Conv2d(16, 24, 3, padding=1),
             nn.GroupNorm(4, 24),
             nn.SiLU(),
-            nn.AdaptiveAvgPool2d((2, 2)),
+            _MPSAdaptiveAvgPool2d((2, 2)),
             nn.Flatten(),
         )
         self.fc = nn.Sequential(
