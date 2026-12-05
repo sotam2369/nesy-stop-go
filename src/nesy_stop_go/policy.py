@@ -54,7 +54,7 @@ def score_probabilities(concepts, evidence=None, threshold=.5):
     if not math.isfinite(static) or not 0 <= static <= 1:
         raise ValueError('invalid static obstacle evidence')
     sig_go = relevant * (1. - red)
-    signal_stop = relevant * curb * (1. - green)
+    signal_stop = relevant * (1. - green)
     curb_stop = curb * (1. - relevant)
     white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.) * (1. - relevant)
     raw_stop = 1. - (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
@@ -247,7 +247,7 @@ class Controller:
                 self.signal_crossing_completed = True
             self.phase = 'READY'; self.pause_started = None; self.resume_requested = False; self.stop_reason = None
         # Product AND and probabilistic OR, applied only to concepts and state.
-        signal_stop = relevant * curb * (1. - green)
+        signal_stop = relevant * (1. - green)
         curb_stop = curb * (1. - relevant) if self.curb_armed else 0.
         white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.)
         held_stop = 1. if self.phase != 'READY' else 0.

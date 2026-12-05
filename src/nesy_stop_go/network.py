@@ -280,7 +280,7 @@ class CleanConceptNet(nn.Module):
         crossing = torch.sigmoid(logits['looking_at_crossing'])
 
         p_sig_go = s_rel * (1.0 - s_red)
-        p_sig_stop = s_rel * at_curb * (1.0 - s_grn)
+        p_sig_stop = s_rel * (1.0 - s_grn)
         p_curb_stop = at_curb * (1.0 - s_rel)
         p_wl_stop = wl * crossing * (1.0 - s_rel)
         raw_stop = 1.0 - (1.0 - p_sig_stop) * (1.0 - p_curb_stop) * (1.0 - p_wl_stop)
