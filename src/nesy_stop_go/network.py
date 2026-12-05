@@ -234,7 +234,8 @@ class CleanConceptNet(nn.Module):
         classes: torch.Tensor,
         valid_mask: torch.Tensor,
         sig_crops: torch.Tensor | None = None,
-    ) -> tuple[dict[str, torch.Tensor], torch.Tensor]:
+        return_go: bool = False,
+    ) -> tuple[dict[str, torch.Tensor], torch.Tensor] | tuple[dict[str, torch.Tensor], torch.Tensor, torch.Tensor]:
         full_feat, ground_feat = self.visual(full, ground)
         vis_feat = torch.cat([full_feat, ground_feat], dim=-1)
         logits = {}
@@ -268,4 +269,7 @@ class CleanConceptNet(nn.Module):
         p_wl_stop = wl * crossing * (1.0 - s_rel)
         raw_stop = 1.0 - (1.0 - p_sig_stop) * (1.0 - p_curb_stop) * (1.0 - p_wl_stop)
         p_stop = (raw_stop * (1.0 - p_sig_go)).clamp(1e-5, 1.0 - 1e-5)
+        if return_go:
+            p_go = (p_sig_go + (1.0 - s_rel) * (1.0 - at_curb) * (1.0 - wl * crossing)).clamp(1e-5, 1.0 - 1e-5)
+            return logits, p_stop, p_go
         return logits, p_stop

@@ -59,7 +59,7 @@ def score_probabilities(concepts, evidence=None, threshold=.5):
     white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.) * (1. - relevant)
     raw_stop = 1. - (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
     stop = raw_stop * (1. - sig_go)
-    go = 1. - stop
+    go = sig_go + (1. - relevant) * (1. - curb) * (1. - c['white_line_visible'] * c.get('looking_at_crossing', 0.))
     candidates = [
         (signal_stop, 'signal_stop'),
         (white_line_stop, 'white_line'),
