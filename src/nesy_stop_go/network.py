@@ -116,8 +116,8 @@ ACTIVE_CONCEPTS = [
 ]
 
 CONCEPT_CLASS_FILTERS = {
-    'signal_red': (2, 4, 6, 12, 13),
-    'signal_green': (2, 4, 6, 12, 13),
+    'signal_red': (12, 13),
+    'signal_green': (12, 13),
     'signal_relevant': (8, 9, 10, 11, 12, 13),
     'at_curb': (8, 9, 10, 14, 15, 16),
     'white_line_visible': (8, 9, 10),
