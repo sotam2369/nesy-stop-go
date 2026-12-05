@@ -266,9 +266,6 @@ class CleanConceptNet(nn.Module):
         p_sig_stop = s_red * (1.0 - s_grn) * s_rel
         p_curb_stop = at_curb * (1.0 - s_rel)
         p_wl_stop = wl * crossing * (1.0 - s_rel)
-        if not self.training:
-            p_sig_unk = s_rel * (1.0 - s_red) * (1.0 - s_grn)
-            p_sig_stop = 1.0 - (1.0 - p_sig_stop) * (1.0 - p_sig_unk)
         raw_stop = 1.0 - (1.0 - p_sig_stop) * (1.0 - p_curb_stop) * (1.0 - p_wl_stop)
         p_stop = (raw_stop * (1.0 - p_sig_go)).clamp(1e-5, 1.0 - 1e-5)
         return logits, p_stop
