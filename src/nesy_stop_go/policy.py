@@ -54,7 +54,8 @@ def score_probabilities(concepts, evidence=None, threshold=.5):
     if not math.isfinite(static) or not 0 <= static <= 1:
         raise ValueError('invalid static obstacle evidence')
     sig_go = green * (1. - red) * relevant
-    signal_stop = red * (1. - green) * relevant
+    sig_unk = relevant * (1. - red) * (1. - green)
+    signal_stop = 1. - (1. - red * (1. - green) * relevant) * (1. - sig_unk)
     curb_stop = curb * (1. - relevant)
     white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.) * (1. - relevant)
     raw_stop = 1. - (1. - signal_stop) * (1. - curb_stop) * (1. - white_line_stop)
