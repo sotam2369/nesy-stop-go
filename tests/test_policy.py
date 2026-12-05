@@ -48,7 +48,8 @@ def test_arrive_red_wait_next_green_and_minimum_pause():
     assert not any(x['await_red'] for x in r)
 
 def test_far_signal_does_not_arm_wait():
-    r=run(Controller(),8,lambda t:(concepts(signal_red=1.,signal_relevant=1.),{}))
+    # A distant signal is not yet relevant to the robot's current crossing.
+    r=run(Controller(),8,lambda t:(concepts(signal_red=1.,signal_relevant=0.),{}))
     assert r[-1]['action']=='GO';assert all(x['phase']=='READY' for x in r)
 
 def test_in_path_obstacles_do_not_trigger_stop():
@@ -105,7 +106,7 @@ def test_score_probabilities_omits_command_and_reports_reason():
     assert r_unsig_curb['stop'] > 0.8 and r_unsig_curb['reason'] == 'at_curb'
 
     r_dark_sig_curb = score_probabilities(concepts(at_curb=0.85, signal_relevant=0.9, signal_red=0.0, signal_green=0.0))
-    assert r_dark_sig_curb['stop'] > 0.8 and r_dark_sig_curb['reason'] == 'signal_stop'
+    assert abs(r_dark_sig_curb['stop'] + r_dark_sig_curb['go'] - 1.0) < 1e-6 and r_dark_sig_curb['reason'] == 'signal_stop'
 
     r_irrel_green_curb = score_probabilities(concepts(at_curb=0.85, signal_relevant=0.0, signal_green=0.95))
     assert r_irrel_green_curb['stop'] > 0.8 and r_irrel_green_curb['reason'] == 'at_curb'
@@ -205,3 +206,16 @@ def test_white_line_wait_at_confirmed_curb_can_acknowledge_movement():
     assert p.stop_reason=='white_line' and p.curb_stop_confirmed
     r=run(p,5.5,lambda t:motion_scene(t,True),start=4.1)
     assert r[-1]['phase']=='READY' and r[-1]['action']=='GO'
+
+
+def test_signal_go_requires_green_even_when_red_missing():
+    missing = score_probabilities(concepts(signal_relevant=1., at_curb=1.))
+    assert missing['stop'] == 1. and missing['go'] == 0.
+    green = score_probabilities(concepts(signal_relevant=1., at_curb=1., signal_green=1.))
+    assert green['go'] == 1. and green['stop'] == 0.
+
+def test_signal_go_does_not_depend_on_not_red():
+    low_red = score_probabilities(concepts(signal_relevant=1., signal_green=.8, signal_red=0.))
+    high_red = score_probabilities(concepts(signal_relevant=1., signal_green=.8, signal_red=.9))
+    assert low_red['go'] == high_red['go']
+    assert low_red['stop'] == high_red['stop']

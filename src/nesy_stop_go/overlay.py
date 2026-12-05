@@ -85,6 +85,14 @@ def annotate(frame, result, detections, stop_history=None):
     x = 980
     action = result.get('action')
     stop_p, go_p = result.get('stop'), result.get('go')
+    if stop_p is not None and go_p is not None:
+        total_p = stop_p + go_p
+        if total_p > 0:
+            stop_p, go_p = stop_p / total_p, go_p / total_p
+        else:
+            stop_p, go_p = 0.5, 0.5
+        stop_pct = round(100 * stop_p)
+        go_pct = 100 - stop_pct
     reason = result.get('reason', '').replace('_', ' ')
     if action in COLORS:
         cv2.rectangle(canvas, (x, 18), (1300, 84), COLORS[action], -1)
@@ -92,7 +100,7 @@ def annotate(frame, result, detections, stop_history=None):
         text(result.get('phase', '').replace('_', ' '), x, 112, .74, thickness=2)
         text(reason, x, 138, .50)
         if stop_p is not None and go_p is not None:
-            text(f'STOP {stop_p:.0%}   GO {go_p:.0%}', x, 165, .58, (220, 235, 245), 1)
+            text(f'STOP {stop_pct}%   GO {go_pct}%', x, 165, .58, (220, 235, 245), 1)
     else:
         cv2.rectangle(canvas, (x, 18), (1300, 84), (85, 78, 70), -1)
         if stop_p is not None and go_p is not None:
@@ -102,8 +110,8 @@ def annotate(frame, result, detections, stop_history=None):
             if stop_w < 320:
                 cv2.rectangle(canvas, (x + stop_w, 18), (1300, 84), COLORS['GO'], -1)
             cv2.line(canvas, (x + 160, 18), (x + 160, 84), (26, 23, 20), 2)
-            text(f'STOP {stop_p:.0%}', x, 116, .78, COLORS['STOP'], 2)
-            text(f'GO {go_p:.0%}', x + 172, 116, .78, COLORS['GO'], 2)
+            text(f'STOP {stop_pct}%', x, 116, .78, COLORS['STOP'], 2)
+            text(f'GO {go_pct}%', x + 172, 116, .78, COLORS['GO'], 2)
         else:
             text('WAITING', x + 14, 60, 1.0, (220, 220, 220), 2)
         text(f'Reason: {reason}', x, 148, .58, (235, 235, 235), 1)

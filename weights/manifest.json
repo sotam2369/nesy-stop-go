@@ -34,8 +34,8 @@
       "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
     },
     "v2_concepts.pt": {
-      "sha256": "4587882cc10505e126dae61d2be7494bafe6421936cdddee7a33fb8ac9c88236",
-      "size": 44872486
+      "sha256": "e14e7689fccfe416a564512d2ad4472d52b4cb5e9d8f463faa3d480307ab703f",
+      "size": 44866214
     }
   },
   "source_model_sha256": "db107c1f43bd57b76d34de4e4aed3bb3d9e3fca4cb5e13cbd209132446e8db1c",
@@ -472,5 +472,21 @@
       "elapsed_s": 14.432387351989746
     },
     "checkpoint": "blur_kd2_gated.pt"
+  },
+  "active_v2_refinement": {
+    "date": "2026-12-06",
+    "stage": "before_rain_finetuning",
+    "supervision": "Final STOP/GO labels; no direct concept targets in this refinement",
+    "train_frames": 1967,
+    "new_hard_GO_frames": 140,
+    "T05_timing": "GO at 1.0 and 1.5s; STOP at 2.0s",
+    "signal_GO_rule": "signal_relevant * signal_green",
+    "selection": "Epoch 15, 50% interpolation from prior guarded checkpoint",
+    "clean_validation": {
+      "STOP": 1.0,
+      "GO": 0.9936507936507937
+    },
+    "rain_1206_used_for_training": false,
+    "validation_scope": "Development/model-selection validation, not a blind test"
   }
 }

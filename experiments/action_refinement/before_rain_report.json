@@ -1,0 +1,69 @@
+{
+  "stage": "before_rain_finetuning",
+  "checkpoint_sha256": "e14e7689fccfe416a564512d2ad4472d52b4cb5e9d8f463faa3d480307ab703f",
+  "checkpoint_bytes": 44866214,
+  "training_frames": 1967,
+  "supervision": "STOP/GO and logical constraints; no direct concept-label loss in this fine-tuning pass",
+  "selection": "Epoch 15, 50% interpolation from prior guarded checkpoint",
+  "clean_validation": {
+    "STOP": 1.0,
+    "GO": 0.9936507936507937
+  },
+  "T05": {
+    "GO_1s": 0.998,
+    "GO_1_5s": 0.991,
+    "STOP_2s": 0.995
+  },
+  "C2_C5": {
+    "reviewed_GO": {
+      "n": 26,
+      "old_STOP": 10,
+      "new_STOP": 0
+    },
+    "real_STOP": {
+      "n": 20,
+      "old_STOP": 20,
+      "new_STOP": 20
+    }
+  },
+  "rain_audit": {
+    "used_for_training": false,
+    "ground_truth": "User confirmed all three clips contain no stop curbs and should be GO throughout.",
+    "clips": [
+      {
+        "frames": 859,
+        "fps": 10,
+        "old_STOP_frames": 163,
+        "new_STOP_frames": 131,
+        "old_peak_curb": 0.9823331236839294,
+        "new_peak_curb": 0.9937000274658203,
+        "unseen_recording": true,
+        "old_false_STOP_rate": 0.18975552968568102,
+        "new_false_STOP_rate": 0.15250291036088476
+      },
+      {
+        "frames": 147,
+        "fps": 10,
+        "old_STOP_frames": 9,
+        "new_STOP_frames": 3,
+        "old_peak_curb": 0.8833083510398865,
+        "new_peak_curb": 0.8198451399803162,
+        "unseen_recording": true,
+        "old_false_STOP_rate": 0.061224489795918366,
+        "new_false_STOP_rate": 0.02040816326530612
+      },
+      {
+        "frames": 679,
+        "fps": 10,
+        "old_STOP_frames": 31,
+        "new_STOP_frames": 2,
+        "old_peak_curb": 0.8971391320228577,
+        "new_peak_curb": 0.6026465892791748,
+        "unseen_recording": true,
+        "old_false_STOP_rate": 0.045655375552282766,
+        "new_false_STOP_rate": 0.0029455081001472753
+      }
+    ]
+  },
+  "validation_scope": "Development/model-selection validation, not a blind test"
+}

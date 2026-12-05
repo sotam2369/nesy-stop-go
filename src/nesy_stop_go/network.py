@@ -116,8 +116,8 @@ ACTIVE_CONCEPTS = [
 ]
 
 CONCEPT_CLASS_FILTERS = {
-    'signal_red': (12, 13),
-    'signal_green': (12, 13),
+    'signal_red': (12,),
+    'signal_green': (13,),
     'signal_relevant': (8, 9, 10, 11, 12, 13),
     'at_curb': (8, 9, 10, 14, 15, 16),
     'white_line_visible': (8, 9, 10),
@@ -213,14 +213,20 @@ class SignalCropHead(nn.Module):
             _MPSAdaptiveAvgPool2d((2, 2)),
             nn.Flatten(),
         )
-        self.fc = nn.Sequential(
+        self.fc_red = nn.Sequential(
             nn.LayerNorm(96 + bdim),
-            nn.Linear(96 + bdim, 2),
+            nn.Linear(96 + bdim, 1),
+        )
+        self.fc_green = nn.Sequential(
+            nn.LayerNorm(96 + bdim),
+            nn.Linear(96 + bdim, 1),
         )
 
-    def forward(self, crops32: torch.Tensor, b_feat: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        out = self.fc(torch.cat([self.conv(crops32), b_feat], dim=-1))
-        return out[:, 0], out[:, 1]
+    def forward(self, crops32: torch.Tensor, b_red: torch.Tensor, b_green: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        crop_feat = self.conv(crops32)
+        r_lg = self.fc_red(torch.cat([crop_feat, b_red], dim=-1)).squeeze(-1)
+        g_lg = self.fc_green(torch.cat([crop_feat, b_green], dim=-1)).squeeze(-1)
+        return r_lg, g_lg
 
 
 class CleanConceptNet(nn.Module):
@@ -264,7 +270,7 @@ class CleanConceptNet(nn.Module):
 
         if sig_crops is None:
             sig_crops = full.new_zeros((full.shape[0], 3, 32, 32))
-        r_lg, g_lg = self.signal_crop_head(sig_crops, encode_for('signal_red'))
+        r_lg, g_lg = self.signal_crop_head(sig_crops, encode_for('signal_red'), encode_for('signal_green'))
         logits['signal_red'] = r_lg
         logits['signal_green'] = g_lg
 
@@ -279,7 +285,7 @@ class CleanConceptNet(nn.Module):
         wl = torch.sigmoid(logits['white_line_visible'])
         crossing = torch.sigmoid(logits['looking_at_crossing'])
 
-        p_sig_go = s_rel * (1.0 - s_red)
+        p_sig_go = s_rel * s_grn
         p_sig_stop = s_rel * (1.0 - s_grn)
         p_curb_stop = at_curb * (1.0 - s_rel)
         p_wl_stop = wl * crossing * (1.0 - s_rel)
