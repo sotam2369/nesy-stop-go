@@ -32,6 +32,10 @@
     "resnet18.pt": {
       "bytes": 46830571,
       "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+    },
+    "v2_concepts.pt": {
+      "sha256": "bf6059af518c546968dfb6e398ce88f53d5f3e9894f3ad65e8674701fcfb1ca5",
+      "size": 44870950
     }
   },
   "source_model_sha256": "db107c1f43bd57b76d34de4e4aed3bb3d9e3fca4cb5e13cbd209132446e8db1c",

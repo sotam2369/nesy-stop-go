@@ -104,3 +104,168 @@ class DepthCycleConcepts(CycleConcepts):
   out=torch.cat([c[:,:2],rel[:,None],curb[:,None],c[:,4:7],white_line[:,None],crossing[:,None]],1)
   if return_static:return out,depth,obs,new_static.pow(.5+1.5*torch.sigmoid(self.obstacle_power[2]))
   return (out,depth,obs) if return_depth else out
+
+
+ACTIVE_CONCEPTS = [
+    'signal_red',
+    'signal_green',
+    'signal_relevant',
+    'at_curb',
+    'white_line_visible',
+    'looking_at_crossing',
+]
+
+CONCEPT_CLASS_FILTERS = {
+    'signal_red': (12, 13),
+    'signal_green': (12, 13),
+    'signal_relevant': (8, 9, 10, 11, 12, 13),
+    'at_curb': (8, 9, 10, 14, 15, 16),
+    'white_line_visible': (8, 9, 10),
+    'looking_at_crossing': (8, 9, 10, 12, 13),
+}
+
+
+class BoxSetEncoder(nn.Module):
+    """Single shared permutation-invariant encoder over 35-d YOLO+depth box vectors."""
+
+    def __init__(self, in_dim: int = 35, hid: int = 32):
+        super().__init__()
+        self.net = nn.Sequential(nn.LayerNorm(in_dim), nn.Linear(in_dim, hid), nn.GELU())
+        self.out_dim = hid * 2
+
+    def forward(self, boxes: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+        b, m, _ = boxes.shape
+        if m == 0:
+            return boxes.new_zeros((b, self.out_dim))
+        h = self.net(boxes)
+        w = mask.unsqueeze(-1)
+        any_present = mask.any(dim=1)
+        count = mask.sum(dim=1, keepdim=True).clamp(min=1).to(h.dtype)
+        mean_pool = (h * w).sum(dim=1) / count
+        max_pool = h.masked_fill(~w, -1e4).amax(dim=1)
+        max_pool = torch.where(any_present.unsqueeze(-1), max_pool, torch.zeros_like(max_pool))
+        return torch.cat([mean_pool, max_pool], dim=-1)
+
+
+class SpatialResNetEncoder(nn.Module):
+    """Single shared ResNet-18 keeping a compact 2D spatial grid on (full, ground)."""
+
+    def __init__(self, resnet_weights_path: str | None = None):
+        super().__init__()
+        from torchvision.models import resnet18
+        enc = resnet18(weights=None)
+        if resnet_weights_path is not None:
+            enc.load_state_dict(torch.load(resnet_weights_path, map_location='cpu', weights_only=True))
+        enc.fc = nn.Identity()
+        self.backbone = enc
+        for name, p in self.backbone.named_parameters():
+            if not name.startswith('layer4'):
+                p.requires_grad_(False)
+        self.spatial_proj = nn.Sequential(
+            nn.Conv2d(512, 16, kernel_size=1, bias=False),
+            nn.GroupNorm(4, 16),
+            nn.SiLU(),
+            nn.AdaptiveAvgPool2d((2, 4)),
+            nn.Flatten(),
+        )
+        self.ground_dim = 16 * 2 * 4
+        self.out_dim = self.ground_dim * 2
+
+    def _encode_map(self, x: torch.Tensor) -> torch.Tensor:
+        e = self.backbone
+        x = e.maxpool(e.relu(e.bn1(e.conv1(x))))
+        x = e.layer4(e.layer3(e.layer2(e.layer1(x))))
+        return self.spatial_proj(x)
+
+    def forward(self, full: torch.Tensor, ground: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        return self._encode_map(full), self._encode_map(ground)
+
+
+class SignalCropHead(nn.Module):
+    """Minimal 32x32 RGB ConvNet for signal red vs green classification."""
+
+    def __init__(self, bdim: int = 64):
+        super().__init__()
+        self.conv = nn.Sequential(
+            nn.Conv2d(3, 16, 3, padding=1),
+            nn.GroupNorm(4, 16),
+            nn.SiLU(),
+            nn.MaxPool2d(2),
+            nn.Conv2d(16, 24, 3, padding=1),
+            nn.GroupNorm(4, 24),
+            nn.SiLU(),
+            nn.AdaptiveAvgPool2d((2, 2)),
+            nn.Flatten(),
+        )
+        self.fc = nn.Sequential(
+            nn.LayerNorm(96 + bdim),
+            nn.Linear(96 + bdim, 2),
+        )
+
+    def forward(self, crops32: torch.Tensor, b_feat: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        out = self.fc(torch.cat([self.conv(crops32), b_feat], dim=-1))
+        return out[:, 0], out[:, 1]
+
+
+class CleanConceptNet(nn.Module):
+    """Minimal v2 concept bottleneck: 1 ResNet, 1 BoxSetEncoder, 1 SignalCropHead, 4 linear heads."""
+
+    def __init__(self, resnet_weights_path: str | None = None):
+        super().__init__()
+        self.visual = SpatialResNetEncoder(resnet_weights_path)
+        self.box_encoder = BoxSetEncoder(35, 32)
+        bdim = self.box_encoder.out_dim
+        vdim = self.visual.out_dim + bdim
+        gdim = self.visual.ground_dim + bdim
+
+        self.signal_crop_head = SignalCropHead(bdim)
+        self.vis_heads = nn.ModuleDict({
+            'signal_relevant': nn.Sequential(nn.LayerNorm(vdim), nn.Dropout(0.25), nn.Linear(vdim, 1)),
+            'looking_at_crossing': nn.Sequential(nn.LayerNorm(vdim), nn.Dropout(0.25), nn.Linear(vdim, 1)),
+            'at_curb': nn.Sequential(nn.LayerNorm(gdim), nn.Dropout(0.25), nn.Linear(gdim, 1)),
+            'white_line_visible': nn.Sequential(nn.LayerNorm(gdim), nn.Dropout(0.25), nn.Linear(gdim, 1)),
+        })
+
+    def forward(
+        self,
+        full: torch.Tensor,
+        ground: torch.Tensor,
+        boxes: torch.Tensor,
+        classes: torch.Tensor,
+        valid_mask: torch.Tensor,
+        sig_crops: torch.Tensor | None = None,
+    ) -> tuple[dict[str, torch.Tensor], torch.Tensor]:
+        full_feat, ground_feat = self.visual(full, ground)
+        vis_feat = torch.cat([full_feat, ground_feat], dim=-1)
+        logits = {}
+
+        def encode_for(name: str) -> torch.Tensor:
+            cls_mask = torch.zeros_like(valid_mask)
+            for cid in CONCEPT_CLASS_FILTERS[name]:
+                cls_mask = cls_mask | (classes == cid)
+            return self.box_encoder(boxes, cls_mask & valid_mask)
+
+        if sig_crops is None:
+            sig_crops = full.new_zeros((full.shape[0], 3, 32, 32))
+        r_lg, g_lg = self.signal_crop_head(sig_crops, encode_for('signal_red'))
+        logits['signal_red'] = r_lg
+        logits['signal_green'] = g_lg
+
+        for name, head in self.vis_heads.items():
+            feat = ground_feat if name in ('at_curb', 'white_line_visible') else vis_feat
+            logits[name] = head(torch.cat([feat, encode_for(name)], dim=-1)).squeeze(-1)
+
+        s_red = torch.sigmoid(logits['signal_red'])
+        s_grn = torch.sigmoid(logits['signal_green'])
+        s_rel = torch.sigmoid(logits['signal_relevant'])
+        at_curb = torch.sigmoid(logits['at_curb'])
+        wl = torch.sigmoid(logits['white_line_visible'])
+        crossing = torch.sigmoid(logits['looking_at_crossing'])
+
+        p_sig_go = s_grn * (1.0 - s_red) * s_rel
+        p_sig_stop = s_red * (1.0 - s_grn) * s_rel
+        p_curb_stop = at_curb * (1.0 - s_rel)
+        p_wl_stop = wl * crossing * (1.0 - s_rel)
+        raw_stop = 1.0 - (1.0 - p_sig_stop) * (1.0 - p_curb_stop) * (1.0 - p_wl_stop)
+        p_stop = (raw_stop * (1.0 - p_sig_go)).clamp(1e-5, 1.0 - 1e-5)
+        return logits, p_stop

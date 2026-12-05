@@ -8,8 +8,8 @@ import torch
 from torch import nn
 from torchvision.models import resnet18
 from .curb import CurbFeatures
-from .network import DepthCycleConcepts, CONCEPT_NAMES
-from .detector import detect_variants
+from .network import CleanConceptNet, DepthCycleConcepts, CONCEPT_NAMES
+from .detector import detect_variants, detect_with_full_probs
 
 class Perception:
     def __init__(self, weights, device='auto', verify=True, signal_tiles=True, use_spatial_curb=False):
@@ -31,16 +31,33 @@ class Perception:
                 device = 'cpu'
         self.device = torch.device(device)
         from ultralytics import YOLO
-        self.detector = YOLO(str(weights/'detector.pt'))
+        try:
+            self.detector = YOLO(str(weights/'detector.pt'))
+        except Exception:
+            _orig_load = torch.load
+            torch.load = lambda *a, **kw: _orig_load(*a, **{**kw, 'weights_only': kw.get('weights_only', False)})
+            try:
+                self.detector = YOLO(str(weights/'detector.pt'))
+            finally:
+                torch.load = _orig_load
         self.signal_tiles = signal_tiles
         self.encoder = resnet18(weights=None)
         self.encoder.load_state_dict(torch.load(weights/'resnet18.pt', map_location='cpu', weights_only=True))
         self.encoder.fc = nn.Identity()
         self.encoder.to(self.device).eval()
-        self.curb = CurbFeatures().to(self.device).eval()
-        self.curb.load_state_dict(torch.load(weights/'curb.pt', map_location='cpu', weights_only=True)['state'])
         self.model = DepthCycleConcepts().to(self.device).eval()
         self.model.load_state_dict(torch.load(weights/'concepts.pt', map_location='cpu', weights_only=True)['state'])
+        self.v2_model = None
+        if (weights/'v2_concepts.pt').exists():
+            self.detector.model.to(self.device).eval()
+            self.v2_model = CleanConceptNet(None).to(self.device).eval()
+            self.v2_model.load_state_dict(torch.load(weights/'v2_concepts.pt', map_location='cpu', weights_only=True)['state'])
+            self.depth_student = self.model.live_depth.depth_student.to(self.device).eval()
+            self.class_name_to_yolo_id = {name: int(idx) for idx, name in self.detector.names.items()}
+            self.curb = None
+        else:
+            self.curb = CurbFeatures().to(self.device).eval()
+            self.curb.load_state_dict(torch.load(weights/'curb.pt', map_location='cpu', weights_only=True)['state'])
         self.spatial_curb = manifest.get('spatial_curb') if use_spatial_curb else None
         if self.spatial_curb:
             if self.spatial_curb['feature_source'] != 'depth_anything_v2_vits':
@@ -69,10 +86,79 @@ class Perception:
         if self.device.type == 'cuda':
             torch.cuda.synchronize(self.device)
 
+    def _infer_v2(self, image):
+        h, w = image.shape[:2]
+        ds = detect_with_full_probs(self.detector, image, self.class_name_to_yolo_id, str(self.device), tiles=self.signal_tiles)
+        sig_crop_np = np.zeros((32, 32, 3), dtype=np.uint8)
+        if ds:
+            g8 = np.zeros((len(ds), 8), dtype=np.float32)
+            g10 = np.zeros((len(ds), 10), dtype=np.float32)
+            meta2 = np.zeros((len(ds), 2), dtype=np.float32)
+            probs20 = np.zeros((len(ds), 20), dtype=np.float32)
+            patches = []
+            for k, d in enumerate(ds):
+                x1, y1, x2, y2 = d['xyxy']
+                bw, bh = max(0., x2 - x1), max(0., y2 - y1)
+                cx, cy = (x1 + x2) / 2., (y1 + y2) / 2.
+                g8[k] = [d['confidence'], cx/w, cy/h, bw/w, bh/h, (bw*bh)/(w*h), y2/h, 1. - 2.*abs(cx/w - .5)]
+                g10[k] = [x1/w, y1/h, x2/w, y2/h, cx/w, cy/h, bw/w, bh/h, (bw*bh)/(w*h), 1. - 2.*abs(cx/w - .5)]
+                meta2[k] = [d['confidence'], d['is_tile']]
+                probs20[k] = d['probs20']
+                patch = image[max(0, int(y1)):min(h, int(np.ceil(y2))), max(0, int(x1)):min(w, int(np.ceil(x2)))]
+                patches.append(patch if patch.size else np.zeros((16, 16, 3), np.uint8))
+
+            sig_cands = [d for d in ds if d['class_id'] in (12, 13)]
+            if sig_cands:
+                best_sig = max(sig_cands, key=lambda x: x['confidence'])
+                sx1, sy1, sx2, sy2 = best_sig['xyxy']
+                spatch = image[max(0, int(sy1)-2):min(h, int(np.ceil(sy2))+2), max(0, int(sx1)-2):min(w, int(np.ceil(sx2))+2)]
+                if spatch.size > 0:
+                    sig_crop_np = cv2.cvtColor(cv2.resize(spatch, (32, 32), interpolation=cv2.INTER_LINEAR), cv2.COLOR_BGR2RGB)
+
+            crops = torch.cat([self.encoder(self._encode_input(patches[j:j+32], (112, 112))) for j in range(0, len(patches), 32)])
+            near = image[int(.4*h):, int(.2*w):int(.8*w)]
+            f_vis = self.encoder(self._encode_input([image, near], (224, 224)))
+            scene = f_vis.reshape(1, -1)
+            cls_t = torch.tensor([d['class_id'] for d in ds], dtype=torch.long, device=self.device)[None]
+            g_t = torch.as_tensor(g8, device=self.device)[None]
+            d_pred = self.depth_student(g_t, crops[None], cls_t, scene)
+            d_m = self.depth_student.depth_m(d_pred)[0].cpu().numpy().astype(np.float32)
+            d_raw = d_pred[0].cpu().numpy().astype(np.float32)
+            depth3 = np.stack([d_m, d_raw[:, 0], d_raw[:, 1]], axis=1)
+            for k, box in enumerate(ds):
+                box['depth_m'] = float(d_m[k])
+            feat35 = np.concatenate([g10, meta2, probs20, depth3], axis=1).astype(np.float32)
+            boxes_t = torch.from_numpy(feat35).to(self.device)[None]
+            mask_t = torch.ones((1, len(ds)), dtype=torch.bool, device=self.device)
+        else:
+            boxes_t = torch.zeros((1, 0, 35), dtype=torch.float32, device=self.device)
+            cls_t = torch.zeros((1, 0), dtype=torch.long, device=self.device)
+            mask_t = torch.zeros((1, 0), dtype=torch.bool, device=self.device)
+
+        rgb = cv2.cvtColor(cv2.resize(image, (320, 224)), cv2.COLOR_BGR2RGB)
+        ground = cv2.resize(rgb[int(.40*rgb.shape[0]):, :], (320, 224), interpolation=cv2.INTER_LINEAR)
+        arr = np.stack([rgb.transpose(2, 0, 1), ground.transpose(2, 0, 1)])
+        tens = (torch.as_tensor(arr, device=self.device).float()/255-self.mean)/self.std
+        sc_t = (torch.as_tensor(sig_crop_np.transpose(2, 0, 1)[None], device=self.device).float()/255-self.mean)/self.std
+        logits, _ = self.v2_model(tens[:1], tens[1:], boxes_t, cls_t, mask_t, sig_crops=sc_t)
+        concepts = dict.fromkeys(CONCEPT_NAMES, 0.0)
+        for k, v in logits.items():
+            concepts[k] = float(torch.sigmoid(v[0]).item())
+        evidence = {
+            'signal_boxes': [d['xyxy'] for d in ds if d['class_id'] in (12, 13)],
+            'line_near': any(d['class_id'] == 9 and d['confidence'] >= .15 and d['xyxy'][3]/h >= .92 for d in ds),
+            'line_visible': any(d['class_id'] == 9 and d['confidence'] >= .15 for d in ds),
+            'crosswalk': any(d['class_id'] == 10 and d['confidence'] >= .3 and d['xyxy'][3]/h >= .55 for d in ds),
+            'static_object_in_path': 0.0,
+        }
+        return concepts, evidence, ds
+
     @torch.inference_mode()
     def __call__(self, image):
         if image is None or image.ndim != 3 or image.shape[2] != 3 or min(image.shape[:2]) < 16:
             raise ValueError('Expected a BGR image with three channels and at least 16x16 pixels')
+        if self.v2_model is not None:
+            return self._infer_v2(image)
         h, w = image.shape[:2]
         ds, g, masks = detect_variants(self.detector, image, device=str(self.device), tiles=self.signal_tiles)
         ix = np.flatnonzero(masks[2]); ds = [ds[k] for k in ix]; g = g[ix]

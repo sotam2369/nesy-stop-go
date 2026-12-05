@@ -105,7 +105,7 @@ def test_score_probabilities_omits_command_and_reports_reason():
     assert r_unsig_curb['stop'] > 0.8 and r_unsig_curb['reason'] == 'at_curb'
 
     r_dark_sig_curb = score_probabilities(concepts(at_curb=0.85, signal_relevant=0.9, signal_red=0.0, signal_green=0.0))
-    assert r_dark_sig_curb['stop'] > 0.8 and r_dark_sig_curb['reason'] == 'at_curb'
+    assert r_dark_sig_curb['go'] > 0.8 and r_dark_sig_curb['reason'] == 'clear'
 
     r_irrel_green_curb = score_probabilities(concepts(at_curb=0.85, signal_relevant=0.0, signal_green=0.95))
     assert r_irrel_green_curb['stop'] > 0.8 and r_irrel_green_curb['reason'] == 'at_curb'

@@ -11,7 +11,36 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 HIDDEN_CONCEPTS = {'person_in_path', 'vehicle_in_path', 'object_in_path'}
 
 
-def annotate(frame, result, detections):
+def _draw_time_chart(canvas, stop_history):
+    """Draw rolling P(STOP) time-chart in the bottom-right sidebar (x: 980..1300, y: 458..614)."""
+    if not stop_history:
+        return
+    x0, y0, x1, y1 = 980, 458, 1300, 614
+    pw, ph = x1 - x0, y1 - y0
+    cv2.rectangle(canvas, (x0, y0), (x1, y1), (28, 25, 22), -1)
+    cv2.rectangle(canvas, (x0, y0), (x1, y1), (70, 64, 58), 1)
+    t_min = float(stop_history[0][0])
+    t_max = max(float(stop_history[-1][0]), t_min + 1e-3)
+
+    def tx(t):
+        return x0 + int(round((t - t_min) / (t_max - t_min) * (pw - 8))) + 4
+
+    def py(p):
+        return y1 - 18 - int(round(min(max(p, 0.0), 1.0) * (ph - 38)))
+
+    y_mid = py(0.5)
+    for xx in range(x0 + 4, x1 - 4, 8):
+        cv2.line(canvas, (xx, y_mid), (min(xx + 4, x1 - 4), y_mid), (110, 105, 98), 1)
+    cv2.putText(canvas, 'P(STOP) time-chart', (x0 + 6, y0 + 14), FONT, .42, (220, 220, 220), 1, cv2.LINE_AA)
+    pts = np.array([[tx(t), py(p)] for t, p in stop_history], dtype=np.int32)
+    if len(pts) >= 2:
+        cv2.polylines(canvas, [pts], False, (90, 220, 255), 2, cv2.LINE_AA)
+    cx, cy = int(pts[-1][0]), int(pts[-1][1])
+    cv2.circle(canvas, (cx, cy), 4, (80, 120, 255) if stop_history[-1][1] >= 0.5 else (115, 225, 125), -1)
+    cv2.putText(canvas, f'{t_max - t_min:.1f}s window', (x1 - 86, y1 - 5), FONT, .36, (165, 165, 165), 1, cv2.LINE_AA)
+
+
+def annotate(frame, result, detections, stop_history=None):
     height, width = frame.shape[:2]
     scale = min(960 / width, 720 / height)
     video_width, video_height = round(width * scale), round(height * scale)
@@ -99,6 +128,8 @@ def annotate(frame, result, detections):
         else:
             message = 'Waiting for operator resume'
         text(message, x, 598, .62)
+    if stop_history and not result.get('await_operator_resume'):
+        _draw_time_chart(canvas, stop_history)
     if 'processing_ms' in result:
         text(f"Inference time  {result['processing_ms']:.0f} ms", x, 642, .62)
     if result.get('mode') != 'probabilities_only':

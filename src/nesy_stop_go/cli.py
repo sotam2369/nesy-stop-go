@@ -50,7 +50,7 @@ def main(argv=None):
     if args.max_frames is not None and args.max_frames<=0: raise SystemExit('--max-frames must be positive')
     torch.set_num_threads(args.threads)
     controller=Controller(PolicyConfig(stop_confirm_s=args.stop_confirm,go_confirm_s=args.go_confirm,minimum_pause_s=args.minimum_pause))
-    source=None;writer=None;out=None;last_emit=0.;last_frame_at=time.monotonic();processed=0;last_timestamp_s=0.
+    source=None;writer=None;out=None;last_emit=0.;last_frame_at=time.monotonic();processed=0;last_timestamp_s=0.;stop_history=[]
     resume_stamp=None
     if args.operator_resume_file and args.operator_resume_file.exists(): resume_stamp=args.operator_resume_file.stat().st_mtime_ns
     def emit(result):
@@ -156,8 +156,12 @@ def main(argv=None):
                     result={**result,**passing_monitor.update(packet.timestamp_s,bool(result.get('signal_crossing_completed')),plate_dets,img_w=packet.image.shape[1])}
             result={**result,'frame_index':packet.index,'processing_ms':round(elapsed*1000,3),'detection_count':len(boxes),'stop_confirm_s':controller.config.stop_confirm_s,'go_confirm_s':controller.config.go_confirm_s,'source_mode':'live' if source.live else 'file','frame_age_ms':round((time.monotonic()-packet.captured_at)*1000,3) if source.live else None}
             emit(result);processed+=1
+            if result.get('stop') is not None:
+                stop_history.append((float(result['timestamp_s']), float(result['stop'])))
+                if len(stop_history) > 300:
+                    stop_history.pop(0)
             if args.show or args.annotated_output:
-                image=annotate(packet.image,result,boxes)
+                image=annotate(packet.image,result,boxes,stop_history=stop_history)
                 if args.annotated_output:
                     if writer is None:
                         args.annotated_output.parent.mkdir(parents=True,exist_ok=True)
