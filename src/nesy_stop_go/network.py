@@ -279,12 +279,12 @@ class CleanConceptNet(nn.Module):
         wl = torch.sigmoid(logits['white_line_visible'])
         crossing = torch.sigmoid(logits['looking_at_crossing'])
 
-        p_sig_go = s_grn * (1.0 - s_red) * s_rel
-        p_sig_stop = (s_rel * at_curb * (1.0 - s_grn)) if not self.training else (s_rel * at_curb * s_red * (1.0 - s_grn))
+        p_sig_go = s_rel * (1.0 - s_red)
+        p_sig_stop = s_rel * at_curb * (1.0 - s_grn)
         p_curb_stop = at_curb * (1.0 - s_rel)
         p_wl_stop = wl * crossing * (1.0 - s_rel)
         raw_stop = 1.0 - (1.0 - p_sig_stop) * (1.0 - p_curb_stop) * (1.0 - p_wl_stop)
-        p_stop = (raw_stop * (1.0 - p_sig_go)).clamp(1e-5, 1.0 - 1e-5)
+        p_stop = raw_stop.clamp(1e-5, 1.0 - 1e-5)
         if return_go:
             p_go = (p_sig_go + (1.0 - s_rel) * (1.0 - at_curb) * (1.0 - wl * crossing)).clamp(1e-5, 1.0 - 1e-5)
             return logits, p_stop, p_go
