@@ -210,7 +210,7 @@ class Controller:
         obj = c['object_in_path']; person = c['person_in_path']; vehicle = c['vehicle_in_path']
         static = float(e.get('static_object_in_path', max(0., obj-max(person, vehicle))))
         if not math.isfinite(static) or not 0 <= static <= 1: raise ValueError('invalid static obstacle evidence')
-        signal_here = relevant >= th and max(red, green) >= th
+        signal_here = relevant >= th
         if self.phase == 'READY':
             if (stable_curb and self.curb_armed) or line_event:
                 self.curb_armed = False; self.line_armed = False; self.line_position_since = None
@@ -247,8 +247,8 @@ class Controller:
                 self.signal_crossing_completed = True
             self.phase = 'READY'; self.pause_started = None; self.resume_requested = False; self.stop_reason = None
         # Product AND and probabilistic OR, applied only to concepts and state.
-        signal_stop = red*relevant*curb
-        curb_stop = curb if self.curb_armed else 0.
+        signal_stop = relevant * (1. - green)
+        curb_stop = curb * (1. - relevant) if self.curb_armed else 0.
         white_line_stop = c['white_line_visible'] * c.get('looking_at_crossing', 0.)
         held_stop = 1. if self.phase != 'READY' else 0.
         stop = 1-(1-signal_stop)*(1-curb_stop)*(1-white_line_stop)*(1-held_stop)
