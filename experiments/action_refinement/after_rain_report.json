@@ -1,0 +1,56 @@
+{
+  "stage": "after_rain_finetuning",
+  "before_rain_commit": "28ef94b",
+  "checkpoint_sha256": "93014ba78ac30560a13d5b2bc38115c601716f8741e8ac0acb0a31888fa65e69",
+  "checkpoint_bytes": 44866214,
+  "training_frames": 2233,
+  "rain_GO_frames": 266,
+  "supervision": "User-confirmed GO-only rainy clips; no direct concept-label losses",
+  "train_rain_clips": [
+    1,
+    2
+  ],
+  "held_out_rain_clip": 3,
+  "epochs_completed": 9,
+  "selected_epoch": 6,
+  "mix_alpha": 0.25,
+  "clean_validation": {
+    "stop_acc": 1.0,
+    "go_acc": 0.9936507936507937,
+    "non_stop_curb_acc": 1.0,
+    "curb_movement_acc": 1.0,
+    "balanced_acc": 0.9968253968253968
+  },
+  "mean_balanced_blur_weather": 0.9853076216712581,
+  "rain_results": [
+    {
+      "clip": 1,
+      "frames": 859,
+      "training_recording": true,
+      "false_STOP_before": 131,
+      "false_STOP_after": 43,
+      "GO_accuracy_after": 0.9499417927823051
+    },
+    {
+      "clip": 2,
+      "frames": 147,
+      "training_recording": true,
+      "false_STOP_before": 3,
+      "false_STOP_after": 0,
+      "GO_accuracy_after": 1.0
+    },
+    {
+      "clip": 3,
+      "frames": 679,
+      "training_recording": false,
+      "false_STOP_before": 2,
+      "false_STOP_after": 0,
+      "GO_accuracy_after": 1.0
+    }
+  ],
+  "limitations": [
+    "Clip 1 still has false STOPs.",
+    "No rainy-day true STOP clips were provided, so true STOP retention in rain is untested.",
+    "Cached validation was used for model selection; clip 3 was excluded from fine-tuning and selection."
+  ]
+}

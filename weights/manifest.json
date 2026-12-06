@@ -34,7 +34,7 @@
       "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
     },
     "v2_concepts.pt": {
-      "sha256": "e14e7689fccfe416a564512d2ad4472d52b4cb5e9d8f463faa3d480307ab703f",
+      "sha256": "93014ba78ac30560a13d5b2bc38115c601716f8741e8ac0acb0a31888fa65e69",
       "size": 44866214
     }
   },
@@ -475,18 +475,25 @@
   },
   "active_v2_refinement": {
     "date": "2026-12-06",
-    "stage": "before_rain_finetuning",
+    "stage": "after_rain_finetuning",
     "supervision": "Final STOP/GO labels; no direct concept targets in this refinement",
-    "train_frames": 1967,
+    "train_frames": 2233,
     "new_hard_GO_frames": 140,
     "T05_timing": "GO at 1.0 and 1.5s; STOP at 2.0s",
     "signal_GO_rule": "signal_relevant * signal_green",
-    "selection": "Epoch 15, 50% interpolation from prior guarded checkpoint",
+    "selection": "Rain epoch 6; weight interpolation alpha 0.25 from pre-rain checkpoint",
     "clean_validation": {
       "STOP": 1.0,
       "GO": 0.9936507936507937
     },
-    "rain_1206_used_for_training": false,
-    "validation_scope": "Development/model-selection validation, not a blind test"
+    "rain_1206_used_for_training": true,
+    "validation_scope": "Development/model-selection validation, not a blind test",
+    "rain_GO_frames": 266,
+    "rain_training_recordings": [
+      "20261206-1-960x620.mp4",
+      "20261206-2-960x620.mp4"
+    ],
+    "rain_heldout_recording": "20261206-3-960x620.mp4",
+    "before_rain_commit": "28ef94b"
   }
 }
